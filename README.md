@@ -10,6 +10,9 @@ Learn Morse code by ear with a telegraph key you play with the spacebar.
 - **Send lesson**: key the character shown; new characters unlock in Koch order at 90% accuracy.
 - **Listen drill**: hear a character, type which one it was.
 - **Free key**: send anything and watch it decode on the paper tape.
+- **Practice with Amos**: hold a conversation in Morse with Amos, an animated retired railroad telegrapher. He sends to you (tapping his own key as each beep plays), listens while you key your reply, and answers: names, where you are, the weather, his old railroad stories. He explains operator shorthand like UR, FB and 73, slows down if you send QRS, and remembers your name next time.
+
+[![Practice with Amos: the animated telegrapher, his message in a speech bubble, and the chat](docs/screenshot-practice.png)](https://abhinayv10.github.io/tapdah/#practice)
 
 [![Introduction: HELLO on the paper tape, then what dots and dashes are](docs/screenshot-intro.png)](https://abhinayv10.github.io/tapdah/#intro)
 

@@ -4,7 +4,7 @@ const M={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..'
 const REV=Object.fromEntries(Object.entries(M).map(([k,v])=>[v,k]));
 const KOCH='KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X'.split('');
 const ORDER=Object.keys(M);
-const VIEWS=['intro','send','listen','free'];
+const VIEWS=['intro','send','listen','free','practice'];
 const KEY='morse-trainer.v1';
 const $=id=>document.getElementById(id);
 
@@ -24,8 +24,8 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 
 /* ---------- timing ---------- */
 // Text -> one entry per unit of time (1 = tone, 0 = silence), plus labelled segments for diagrams.
-function toUnits(text){
-  const u=[],seg=[];
+function toUnits(text,sp=1){
+  const u=[],seg=[],lg=Math.max(3,Math.round(3*sp)),wg=Math.max(7,Math.round(7*sp));
   const words=text.toUpperCase().trim().split(/\s+/);
   words.forEach((w,wi)=>{
     [...w].forEach((ch,ci)=>{
@@ -33,9 +33,9 @@ function toUnits(text){
       const s=u.length;
       [...p].forEach((sym,si)=>{if(si)u.push(0);const n=sym=='.'?1:3;for(let k=0;k<n;k++)u.push(1)});
       seg.push({type:'letter',ch,start:s,len:u.length-s});
-      if(ci<w.length-1){seg.push({type:'gap',n:3,start:u.length,len:3});u.push(0,0,0)}
+      if(ci<w.length-1){seg.push({type:'gap',n:3,start:u.length,len:lg});for(let k=0;k<lg;k++)u.push(0)}
     });
-    if(wi<words.length-1){seg.push({type:'gap',n:7,start:u.length,len:7});for(let k=0;k<7;k++)u.push(0)}
+    if(wi<words.length-1){seg.push({type:'gap',n:7,start:u.length,len:wg});for(let k=0;k<wg;k++)u.push(0)}
   });
   return {u,seg};
 }
@@ -56,12 +56,14 @@ function audio(){
 const level=()=>st.vol*.35;
 function toneOn(){if(!audio())return;const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setTargetAtTime(level(),t,.004)}
 function toneOff(){if(!ac)return;const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setTargetAtTime(0,t,.004)}
-function stopPlay(){timers.forEach(clearTimeout);timers=[];playing=false;if(ac){gn.gain.cancelScheduledValues(0);gn.gain.setValueAtTime(0,ac.currentTime)}}
-// Plays text; cb.unit(i,on) fires per unit, cb.mark(m,on) per dot/dash, cb.done() at the end.
-function play(text,cb={},wpm){
-  if(!audio())return;
+let curCb=null;
+function stopPlay(){timers.forEach(clearTimeout);timers=[];playing=false;if(ac){gn.gain.cancelScheduledValues(0);gn.gain.setValueAtTime(0,ac.currentTime)}const c=curCb;curCb=null;if(c&&c.stop)c.stop()}
+// Plays text; cb.unit(i,on) fires per unit, cb.mark(m,on) per dot/dash, cb.done() at the end, cb.stop() if cut short.
+function play(text,cb={},wpm,sp){
+  if(!audio())return false;
   stopPlay();
-  const {u}=toUnits(text),d=1200/(wpm||st.wpm)/1000,v=level(),start=ac.currentTime+.06,lead=60;
+  curCb=cb;
+  const {u}=toUnits(text,sp),d=1200/(wpm||st.wpm)/1000,v=level(),start=ac.currentTime+.06,lead=60;
   let m=-1;
   u.forEach((on,i)=>{
     const t=start+i*d,prev=u[i-1]||0;
@@ -72,7 +74,8 @@ function play(text,cb={},wpm){
   const end=start+u.length*d;
   gn.gain.setTargetAtTime(0,end,.004);
   playing=true;
-  timers.push(setTimeout(()=>{if(u[u.length-1]&&cb.mark)cb.mark(m,false);playing=false;cb.done&&cb.done()},lead+u.length*d*1000));
+  timers.push(setTimeout(()=>{if(u[u.length-1]&&cb.mark)cb.mark(m,false);playing=false;curCb=null;cb.done&&cb.done()},lead+u.length*d*1000));
+  return true;
 }
 
 /* ---------- introduction ---------- */
@@ -99,10 +102,10 @@ showCombo('A');
 
 /* ---------- paper tape ---------- */
 const strip=$('strip');
-let grp=null;
-function newGroup(){const g=document.createElement('div');g.className='grp';g.innerHTML='<div class="marks"></div><b></b>';strip.appendChild(g);while(strip.children.length>60)strip.firstChild.remove();return g}
+let tapeEl=strip,grp=null;
+function newGroup(){const g=document.createElement('div');g.className='grp';g.innerHTML='<div class="marks"></div><b></b>';tapeEl.appendChild(g);while(tapeEl.children.length>60)tapeEl.firstChild.remove();return g}
 function closeGroup(ch,cls){if(!grp)return;grp.querySelector('b').textContent=ch;if(cls)grp.classList.add(cls);grp=null}
-function wordGap(){const g=document.createElement('div');g.className='grp sp';strip.appendChild(g)}
+function wordGap(){const g=document.createElement('div');g.className='grp sp';tapeEl.appendChild(g)}
 function printChar(c,cls){const g=newGroup();g.querySelector('.marks').innerHTML=pat(M[c]);g.querySelector('b').textContent=c;if(cls)g.classList.add(cls)}
 for(const w of['CQ','HI']){for(const c of w)printChar(c,'ex');wordGap()}
 
@@ -111,13 +114,13 @@ function press(){
   if(down)return;
   if(playing)stopPlay();
   down=true;t0=performance.now();clearTimeout(gapT);clearTimeout(wordT);
-  toneOn();$('key').classList.add('on');
+  toneOn();$('key').classList.add('on');$('pkey').classList.add('on');if(st.view==='practice')P.keying();
   if(!grp)grp=newGroup();
   live=document.createElement('i');live.className='d live';grp.querySelector('.marks').appendChild(live);
   const tick=()=>{if(!down)return;live.className=(performance.now()-t0<unit()*2?'d':'h')+' live';raf=requestAnimationFrame(tick)};tick();
 }
 function release(){
-  if(!down)return;down=false;cancelAnimationFrame(raf);toneOff();$('key').classList.remove('on');
+  if(!down)return;down=false;cancelAnimationFrame(raf);toneOff();$('key').classList.remove('on');$('pkey').classList.remove('on');
   const s=performance.now()-t0<unit()*2?'.':'-';
   if(live){live.className=s=='.'?'d':'h';live=null}
   cur+=s;
@@ -126,6 +129,7 @@ function release(){
 function endLetter(){
   const ch=REV[cur]||'?',sent=cur;cur='';
   if(st.view==='send')judge(ch,sent);
+  else if(st.view==='practice'){closeGroup(ch,ch=='?'?'x':'');P.addChar(REV[sent]?ch:'*');wordT=setTimeout(()=>{P.addChar(' ');wordGap()},unit()*4*st.gap)}
   else if(st.view==='free'){
     closeGroup(ch,ch=='?'?'x':'');freeText+=ch;renderFree();
     wordT=setTimeout(()=>{freeText+=' ';wordGap();renderFree()},unit()*4*st.gap);
@@ -204,6 +208,7 @@ function renderSet(){
   $('o-wpm').textContent=st.wpm+' wpm';$('dit').textContent='One dit lasts '+Math.round(unit())+' ms.';
   $('o-gap').textContent=st.gap+'×';$('o-freq').textContent=st.freq+' Hz';$('o-vol').textContent=Math.round(st.vol*100)+'%';
   $('auto').checked=st.auto;
+  $('pwpm').textContent=st.wpm+' wpm';$('pshow').checked=st.pshow!==false;
 }
 for(const k of['wpm','gap','freq','vol'])$(k).addEventListener('input',e=>{st[k]=+e.target.value;if(k==='freq'&&osc)osc.frequency.value=st.freq;renderSet();save()});
 $('freq').addEventListener('change',()=>play('E'));
@@ -217,6 +222,107 @@ $('reset').addEventListener('click',()=>{
   q.hidden=true;st.stats={};st.recent=[];st.level=2;target='K';levelChanged();toast('Progress cleared');
 });
 
+/* ---------- practice with Amos ---------- */
+const P=(()=>{
+  const el=$('amos'),log=$('log'),who=document.querySelector('.bwho');
+  let mem=null,started=false,ended=false,busy=false,reply='',lastText='',moodT=0,nodT=0;
+  if(!st.amos)st.amos={};
+  if(st.pshow===undefined)st.pshow=true;
+
+  const setState=s=>{for(const c of['send','listen','think'])el.classList.toggle(c,c===s)};
+  function mood(m){el.classList.remove('happy','puzzled','concern');if(m&&m!=='neutral')el.classList.add(m);clearTimeout(moodT);moodT=setTimeout(()=>el.classList.remove('happy','puzzled','concern'),1800)}
+  (function blink(){el.classList.add('blink');setTimeout(()=>el.classList.remove('blink'),130);setTimeout(blink,2200+Math.random()*4000)})();
+  (function clock(){const d=new Date(),h=d.getHours()%12,m=d.getMinutes();$('am-hr').setAttribute('transform',`rotate(${h*30+m/2})`);$('am-min').setAttribute('transform',`rotate(${m*6})`);setTimeout(clock,30000)})();
+
+  const glossFor=t=>{const seen=new Set();return t.split(' ').filter(w=>Amos.GLOSS[w]&&!seen.has(w)&&seen.add(w)).map(w=>`<b>${esc(w)}</b> ${esc(Amos.GLOSS[w])}`).join(' · ')};
+  function addMsg(kind,text){
+    const d=document.createElement('div');d.className='msgc '+kind;
+    d.innerHTML=kind==='me'?`<span class="who">You</span>${esc(text)}`:'<span class="who">Amos</span><span class="tx"><span class="hid">· · ·</span></span><span class="gl" hidden></span>';
+    log.appendChild(d);log.scrollTop=log.scrollHeight;return d;
+  }
+  function fillAm(d,text,show){
+    const tx=d.querySelector('.tx'),gl=d.querySelector('.gl');
+    if(show){tx.textContent=text;gl.innerHTML=glossFor(text);gl.hidden=!gl.innerHTML}
+    else{tx.innerHTML='<span class="hid">'+'·'.repeat(Math.min(text.length,18))+'</span><br><button class="rev">Show what he sent</button>';gl.hidden=true;tx.querySelector('.rev').addEventListener('click',()=>fillAm(d,text,true))}
+    log.scrollTop=log.scrollHeight;
+  }
+  function bubble(text,n){
+    const b=$('btext');if(n<0)n=text.length;
+    if(st.pshow)b.textContent=text.slice(0,n);
+    else b.innerHTML=`<span class="ghost">${n>=text.length?'Message over. Reveal it in the chat if you missed some.':'Listen closely…'}</span>`;
+  }
+  function renderReply(){$('rtext').innerHTML=esc(reply).replace(/\*/g,'<span class="bad">?</span>')+'<span class="cur"></span>'}
+  function renderHints(){
+    const h=$('hints');
+    if(!started){h.innerHTML='';return}
+    if(ended){h.innerHTML='Conversation over. Send anything to start a new one.';return}
+    if(busy){h.innerHTML='';return}
+    h.innerHTML='Try: '+Amos.hints(mem).map(x=>{const [fixed,ph]=x.split(' + ');const say=/^[A-Z0-9 ?]+$/.test(fixed)?` data-say="${esc(fixed)}"`:'';return `<button${say} title="Tap to hear it">${esc(fixed)}${ph?` <i>+ ${esc(ph)}</i>`:''}</button>`}).join('');
+  }
+
+  function say(text){
+    lastText=text;busy=true;setState('send');renderHints();
+    who.textContent='Amos is sending';
+    const d=addMsg('am');
+    const {seg}=toUnits(text,st.gap),ends=seg.filter(s=>s.type==='letter').map(s=>s.start+s.len),pos=[...text].map((c,i)=>c===' '?-1:i).filter(i=>i>=0);
+    let shown=0,done=false;
+    bubble(text,0);
+    const finish=()=>{if(done)return;done=true;busy=false;el.classList.remove('tap');setState('listen');who.textContent=ended?'Amos signed off':'Amos is listening';bubble(text,-1);fillAm(d,text,st.pshow);renderHints()};
+    const ok=play(text,{
+      mark:(m,on)=>el.classList.toggle('tap',on),
+      unit:i=>{while(shown<ends.length&&ends[shown]<=i+1)shown++;bubble(text,shown?pos[shown-1]+1:0)},
+      done:finish,stop:finish
+    },st.wpm,st.gap);
+    if(!ok)finish();
+  }
+  function fresh(){mem=Object.assign({},st.amos);ended=false;started=true;$('pstart').hidden=true;log.innerHTML='';return Amos.start(mem)}
+  function begin(){stopPlay();reply='';renderReply();tapeEl.innerHTML='';grp=null;const text=fresh();setTimeout(()=>say(text),200)}
+
+  function send(){
+    if(cur){clearTimeout(gapT);endLetter()}
+    clearTimeout(wordT);
+    const text=reply.replace(/\s+/g,' ').trim();
+    if(!text){toast('Key a reply first, then press Enter');return}
+    if(!started||ended)fresh();
+    stopPlay();
+    addMsg('me',text.replace(/\*/g,'?'));reply='';renderReply();wordGap();grp=null;
+    const r=Amos.reply(text,mem);
+    st.amos={name:mem.name,qth:mem.qth};save();
+    if(!r)return;
+    busy=true;renderHints();setState('think');who.textContent='Amos is thinking';
+    setTimeout(()=>{
+      mood(r.mood);
+      if(r.wpm){st.wpm=Math.min(30,Math.max(5,st.wpm+r.wpm));renderSet();save()}
+      if(r.end)ended=true;
+      setTimeout(()=>say(r.repeat?lastText:r.text),550);
+    },650);
+  }
+  function addChar(c){
+    if(c===' '&&(!reply||reply.endsWith(' ')))return;
+    reply+=c;renderReply();
+    if(c!==' '){el.classList.add('nod');clearTimeout(nodT);nodT=setTimeout(()=>el.classList.remove('nod'),170)}
+  }
+  function del(){reply=reply.replace(/\s+$/,'').slice(0,-1);renderReply()}
+  function keying(){if(!busy)setState('listen')}
+  function enter(){
+    renderSet();renderReply();renderHints();
+    if(!started){$('pstart').hidden=false;who.textContent='Amos is at his desk';$('btext').textContent=st.amos.name?`He remembers you, ${st.amos.name}. Say hello to start.`:'He has a fresh coffee and time to chat. Say hello to start.';setState('listen')}
+  }
+
+  $('gloss').innerHTML=Object.entries(Amos.GLOSS).map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
+  $('pstart').addEventListener('click',begin);
+  $('psend').addEventListener('click',send);
+  $('pdel').addEventListener('click',del);
+  $('pagn').addEventListener('click',()=>{if(lastText&&!busy)say(lastText)});
+  $('pnew').addEventListener('click',()=>{begin();window.scrollTo({top:0,behavior:'smooth'})});
+  $('pforget').addEventListener('click',()=>{st.amos={};if(mem){delete mem.name;delete mem.qth}save();toast('Amos has forgotten your name')});
+  $('pslow').addEventListener('click',()=>{st.wpm=Math.max(5,st.wpm-2);renderSet();save()});
+  $('pfast').addEventListener('click',()=>{st.wpm=Math.min(30,st.wpm+2);renderSet();save()});
+  $('pshow').addEventListener('change',e=>{st.pshow=e.target.checked;save()});
+  $('hints').addEventListener('click',e=>{const b=e.target.closest('button[data-say]');if(b&&!busy)play(b.dataset.say)});
+  return {send,addChar,del,keying,enter};
+})();
+
 /* ---------- views ---------- */
 function show(v){
   if(!VIEWS.includes(v))v='intro';
@@ -224,12 +330,14 @@ function show(v){
   stopPlay();clearTimeout(gapT);clearTimeout(wordT);cur='';grp=null;
   st.view=v;save();
   for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  $('intro').hidden=v!=='intro';$('trainer').hidden=v==='intro';
+  $('page-intro').hidden=v!=='intro';$('page-trainer').hidden=v==='intro'||v==='practice';$('page-practice').hidden=v!=='practice';
+  tapeEl=v==='practice'?$('pstrip'):strip;
   for(const m of['send','listen','free'])$('v-'+m).hidden=m!==v;
   if(v==='send')renderSend();
   else if(v==='listen'){heard=null;answered=false;$('ltarget').textContent='?';$('smsg').textContent='Press Play to hear the first character.';$('replay').firstChild.textContent='Play';renderListenGrid();renderChart()}
   else if(v==='free'){renderFree();renderChart()}
-  document.title=v==='intro'?'Tapdah · Learn Morse code with a telegraph key':{send:'Send lesson',listen:'Listen drill',free:'Free key'}[v]+' · Tapdah';
+  else if(v==='practice')P.enter();
+  document.title=v==='intro'?'Tapdah · Learn Morse code with a telegraph key':{send:'Send lesson',listen:'Listen drill',free:'Free key',practice:'Practice with Amos'}[v]+' · Tapdah';
 }
 window.addEventListener('hashchange',()=>{show(location.hash.slice(1));window.scrollTo(0,0)});
 
@@ -249,6 +357,11 @@ const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!['range','c
 document.addEventListener('keydown',e=>{
   if(typing(e)||st.view==='intro'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st.view==='listen')listenAction();else press();return}
+  if(st.view==='practice'){
+    if(e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();P.send();return}
+    if(e.key==='Backspace'){e.preventDefault();P.del();return}
+    return;
+  }
   if(e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();if(st.view==='send')play(target);else if(st.view==='listen')listenAction();return}
   if(st.view==='listen'&&e.key.length===1){const c=e.key.toUpperCase();if(M[c]){e.preventDefault();answer(c)}}
 });
@@ -258,6 +371,11 @@ key.addEventListener('pointerdown',e=>{e.preventDefault();try{key.setPointerCapt
 key.addEventListener('pointerup',release);
 key.addEventListener('pointercancel',release);
 key.addEventListener('click',e=>e.preventDefault());
+const pkey=$('pkey');
+pkey.addEventListener('pointerdown',e=>{e.preventDefault();try{pkey.setPointerCapture(e.pointerId)}catch(x){}press()});
+pkey.addEventListener('pointerup',release);
+pkey.addEventListener('pointercancel',release);
+pkey.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
 
