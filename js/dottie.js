@@ -1,17 +1,17 @@
-// Amos: a retired railroad telegrapher you chat with in Morse.
+// Dottie: a retired railroad telegrapher you chat with in Morse.
 // Pure conversation logic, no DOM. reply() returns what he sends back and how he feels about it.
 // Everything he sends must be sendable in Morse: A-Z, 0-9, space and . , ? / = only.
-window.Amos = (() => {
+window.Dottie = (() => {
   'use strict';
   const BORN = 1940;
 
-  // Operator shorthand Amos uses, explained under his messages.
+  // Operator shorthand Dottie uses, explained under her messages.
   const GLOSS = {
     K: 'over to you', SK: 'end of contact', UR: 'your', U: 'you', R: 'received / are', HR: 'here',
     FB: 'fine business (great)', TNX: 'thanks', TU: 'thank you', PSE: 'please', AGN: 'again',
     CUL: 'see you later', '73': 'best regards', QTH: 'location', WX: 'weather', HRU: 'how are you',
     ES: 'and', GM: 'good morning', GA: 'good afternoon', GE: 'good evening', GN: 'good night',
-    SRI: 'sorry', QRS: 'send slower', QRQ: 'send faster', OM: 'old man (friend)', RST: 'signal report',
+    SRI: 'sorry', QRS: 'send slower', QRQ: 'send faster', OM: 'old man: a fellow operator, or a husband', HON: 'honey (what Dottie calls everyone)', RST: 'signal report',
     CW: 'Morse code', OP: 'operator', NW: 'now', FER: 'for', YRS: 'years', GUD: 'good', '599': 'perfect signal report',
     XYL: 'wife', QSO: 'a contact, a chat', QRN: 'static from storms', QRM: 'interference', QSL: 'I confirm I got it',
     QRZ: 'who is calling me?', QRT: 'stopping, closing down', ABT: 'about', WID: 'with', VY: 'very', HPE: 'hope',
@@ -29,13 +29,13 @@ window.Amos = (() => {
   const MOOD_GOOD = ['GOOD','FINE','FB','GREAT','OK','OKAY','WELL','HAPPY','GUD','EXCELLENT','AWESOME','COOL','ALRIGHT','SUPER','AMAZING','WONDERFUL'];
   const MOOD_BAD = ['BAD','TIRED','SAD','SICK','BUSY','STRESSED','BORED','MEH','ILL','AWFUL','TERRIBLE','UPSET','SLEEPY','GRUMPY','LONELY','WORRIED','ANXIOUS'];
   // Words that are never someone's name, even after I AM.
-  const NOT_NAMES = new Set(['MY','NAME','IS','I','AM','IM','THIS','DE','OP','HR','THE','A','AN','IN','FROM','QTH','HI','HELLO','HEY','K','KN','AR','ITS','IT','R','YES','NO','NEW','HERE','BACK','VERY','NOT','JUST','AMOS','U','UR','AND','ES','TNX','TU','GM','GA','GE','GN','CQ','HRU','LEARNING','SO','ALSO','STILL','SURE','READY','LATE','HUNGRY','THIRSTY','COLD','HOT','OLD','YOUNG','SORRY','STUDENT','TEACHER','RETIRED','SLOW','FAST','HOME','AWAY','OUT','ON','AT','GOING','TRYING','BEGINNER','FROM','TOO','REALLY','KINDA','BIT','QUITE','BARNABY','GLOBENAUT','MAP','ATLAS','GEOGRAPHY'].concat(MOOD_GOOD, MOOD_BAD));
+  const NOT_NAMES = new Set(['MY','NAME','IS','I','AM','IM','THIS','DE','OP','HR','THE','A','AN','IN','FROM','QTH','HI','HELLO','HEY','K','KN','AR','ITS','IT','R','YES','NO','NEW','HERE','BACK','VERY','NOT','JUST','DOTTIE','HON','U','UR','AND','ES','TNX','TU','GM','GA','GE','GN','CQ','HRU','LEARNING','SO','ALSO','STILL','SURE','READY','LATE','HUNGRY','THIRSTY','COLD','HOT','OLD','YOUNG','SORRY','STUDENT','TEACHER','RETIRED','SLOW','FAST','HOME','AWAY','OUT','ON','AT','GOING','TRYING','BEGINNER','FROM','TOO','REALLY','KINDA','BIT','QUITE','BARNABY','GLOBENAUT','MAP','ATLAS','GEOGRAPHY'].concat(MOOD_GOOD, MOOD_BAD));
 
   const STORIES = [
     'IN 1956 I SENT TRAIN ORDERS ON THE RAILROAD WIRE. I WAS 16 ES VY PROUD',
     'MY FIRST KEY WAS A GIFT FROM MY DAD. I STILL HAVE IT',
     'ONCE I COPIED A MESSAGE BY CANDLE IN A STORM. EVERY WORD RIGHT',
-    'MY XYL ES I SENT NOTES IN CW ACROSS THE DEPOT. SHE WAS FASTER',
+    'MY HUSBAND WALT ES I SENT NOTES IN CW ACROSS THE DEPOT. I WAS FASTER',
     'THE OLD DEPOT SOUNDER CLICKED ALL NIGHT. I MISS IT',
     'ONE WINTER THE SNOW WAS SO DEEP I SLEPT AT THE DEPOT FER 3 DAYS',
     'A DOCTOR BEGGED ME TO HOLD THE LAST TRAIN ONCE. WE HELD IT 4 MIN',
@@ -96,7 +96,7 @@ window.Amos = (() => {
   // Questions he asks to keep the chat going. need(m) false means he already knows the answer.
   // mine: his own answer, for when you send it back (ES U? / HBU?).
   const QUESTIONS = {
-    name: { ask: ['UR NAME?', 'WHO AM I TALKING TO?'], need: m => !m.name, retry: true, mine: 'I AM AMOS' },
+    name: { ask: ['UR NAME?', 'WHO AM I TALKING TO?'], need: m => !m.name, retry: true, mine: 'I AM DOTTIE' },
     qth: { ask: ['UR QTH?', 'WHERE ARE U?'], need: m => !m.qth, retry: true, mine: 'QTH IS A SMALL TOWN BY THE TRACKS' },
     mood: { ask: ['HRU?', 'HOW ARE U TODAY?'], mine: 'FB HR. OLD BONES BUT A STEADY FIST' },
     learn: { ask: ['HOW LONG HAVE U BEEN LEARNING CW?'], need: m => !m.learn, mine: 'I STARTED IN 1956' },
@@ -195,8 +195,8 @@ window.Amos = (() => {
   const ANSWERS = {
     mood(t, m) {
       const md = moodOf(t);
-      if (md === 'bad') return { text: pick(['SRI TO HEAR. CW CALMS THE MIND', 'HANG IN THERE OM', 'SRI. A CUP OF COFFEE ES A FEW DITS WILL HELP']), mood: 'concern' };
-      if (md === 'good') return pick(['FB, GLAD TO HEAR', 'GUD TO HEAR', 'FB OM']);
+      if (md === 'bad') return { text: pick(['SRI TO HEAR. CW CALMS THE MIND', 'HANG IN THERE HON', 'SRI. A CUP OF COFFEE ES A FEW DITS WILL HELP']), mood: 'concern' };
+      if (md === 'good') return pick(['FB, GLAD TO HEAR', 'GUD TO HEAR', 'FB HON']);
       return null;
     },
     learn(t, m) {
@@ -273,15 +273,15 @@ window.Amos = (() => {
     { test: t => any(t, ['COFFEE', 'CUPPA']), say: () => 'COFFEE IS ALWAYS HOT HR. I HAVE NOT LET IT GO COLD IN 40 YRS' },
     { test: t => any(t, ['HRU', 'HW']) || /HOW (R|ARE) (U|YOU)|HOW IS IT GOING|HOWS IT GOING|HOW ARE THINGS/.test(t),
       say: (t, m) => { m.asked.mood = true; return pick(['FB HR. OLD BONES BUT A STEADY FIST', 'I AM FB, TNX. COFFEE IS HOT', 'CANT COMPLAIN. MY KNEES COMPLAIN FER ME']); } },
-    { test: t => /MY (BDAY|BIRTHDAY)|BDAY TODAY|BIRTHDAY TODAY|ITS MY BDAY/.test(t), say: (t, m) => { m.bday = mmdd(); return 'HAPPY BDAY OM. I WILL REMEMBER'; } },
+    { test: t => /MY (BDAY|BIRTHDAY)|BDAY TODAY|BIRTHDAY TODAY|ITS MY BDAY/.test(t), say: (t, m) => { m.bday = mmdd(); return 'HAPPY BDAY HON. I WILL REMEMBER'; } },
     { test: t => any(t, ['THANKS', 'TNX', 'TU', 'TY', 'THANK', 'CHEERS']), say: (t, m) => 'UR WELCOME' + nm(m) },
-    { test: t => any(t, ['SORRY', 'SRI', 'OOPS', 'APOLOGIES']), say: () => pick(['NO PROBLEM OM', 'NO HARM DONE', 'DONT WORRY, I SENT WORSE']) },
+    { test: t => any(t, ['SORRY', 'SRI', 'OOPS', 'APOLOGIES']), say: () => pick(['NO PROBLEM HON', 'NO HARM DONE', 'DONT WORRY, I SENT WORSE']) },
     { test: t => /U ARE (NICE|GREAT|COOL|FUNNY|KIND|THE BEST|AWESOME|SWEET)|LOVE U|LIKE U|GUD OP|GOOD OP|NICE FIST|GUD FIST|UR FUNNY/.test(t),
-      say: () => pick(['TNX OM, U MAKE AN OLD OP BLUSH', 'TNX. U ARE GUD COMPANY']) },
+      say: () => pick(['TNX HON, U MAKE AN OLD OP BLUSH', 'TNX. U ARE GUD COMPANY']) },
     { test: t => /HOW OLD|UR AGE|(^| )AGE( |\?|$)|OLD ARE/.test(t), say: () => `I AM ${new Date().getFullYear() - BORN}. FIRST KEY IN 1956` },
-    { test: t => /WHO ARE U|WHO R U|WHO IS THIS|UR NAME/.test(t), say: () => 'I AM AMOS. RETIRED RAILROAD OP' },
+    { test: t => /WHO ARE U|WHO R U|WHO IS THIS|UR NAME/.test(t), say: () => 'I AM DOTTIE. RETIRED RAILROAD OP' },
     { test: t => /WHERE ARE U|UR QTH|WHERE R U|WHERE DO U LIVE/.test(t), say: () => 'QTH IS A SMALL TOWN BY THE TRACKS' },
-    { test: t => any(t, ['QRZ', 'QRZ?']), say: () => 'THIS IS AMOS AT THE DEPOT' },
+    { test: t => any(t, ['QRZ', 'QRZ?']), say: () => 'THIS IS DOTTIE AT THE DEPOT' },
     { test: t => any(t, ['QSL']), say: () => 'QSL, FB' },
     { test: t => any(t, ['QRM', 'QRN', 'NOISE', 'STATIC']), say: () => 'QRM HR TOO. THE OLD SOUNDER BUZZES WHEN THE FRIDGE KICKS IN' },
     // WHAT IS FB? / WHAT DOES QTH MEAN?: any word from his shorthand list
@@ -300,7 +300,7 @@ window.Amos = (() => {
     { test: t => /HOW FAST|UR SPEED|WPM/.test(t), say: () => 'IN MY DAY I COPIED 35 WPM. NW I TAKE IT EASY' },
     { test: t => any(t, ['SOS']), say: () => 'SOS IS DIDIDIT DAHDAHDAH DIDIDIT. HPE U ARE OK' },
     { test: t => any(t, ['RST', 'TEST', 'RPRT', 'REPORT']), say: () => 'UR RST IS 599. GUD SIGS' },
-    { test: t => any(t, ['WIFE', 'XYL', 'MARRIED', 'MARGARET']), say: () => 'MY XYL WAS AN OP TOO. WE MET ON THE WIRE. SHE SENT FASTER THAN ME' },
+    { test: t => any(t, ['HUSBAND', 'WALT', 'MARRIED', 'WIFE', 'XYL']), say: () => pick(['MY HUSBAND WALT WAS AN OP TOO. WE MET ON THE WIRE. I SENT FASTER HI HI', 'WALT PROPOSED IN CW. IT TOOK HIM 3 TRIES TO SEND IT RIGHT']) },
     { test: t => any(t, ['CAT', 'CATS', 'CAT?', 'DAH']), say: () => pick(['MY CAT IS CALLED DAH. SHE IS LONG ES SLOW', 'DAH THE CAT IS ASLEEP ON THE SOUNDER. IT IS WARM']) },
     { test: t => any(t, ['DOG', 'DOGS', 'PUPPY']), say: () => 'NO DOG HR. DAH THE CAT WOULD NOT ALLOW IT' },
     { test: t => any(t, ['KIDS', 'CHILDREN', 'FAMILY', 'GRANDKIDS', 'DAUGHTER', 'SON']), say: () => '2 DAUGHTERS ES 5 GRANDKIDS. NONE OF THEM KNOW CW. YET' },
@@ -315,7 +315,7 @@ window.Amos = (() => {
     { test: t => any(t, ['RADIO', 'HAM', 'ANTENNA', 'RIG']), say: () => 'I HAVE AN OLD RECEIVER ES A LONG WIRE IN THE GARDEN. THE NEIGHBOURS THINK IT IS A WASHING LINE' },
     { test: t => any(t, ['BORED', 'BORING']), say: () => 'BORED? ASK ME FER A STORY OR A JOKE' },
     { test: t => any(t, ['HELP']) || /WHAT CAN I SAY|WHAT DO I SAY/.test(t), say: () => 'JUST SEND SLOW. ASK ME HRU, WX, A STORY, A JOKE OR A TIP' },
-    { test: t => moodOf(t), say: t => moodOf(t) === 'bad' ? { text: pick(['SRI TO HEAR. CW CALMS THE MIND', 'HANG IN THERE OM']), mood: 'concern' } : pick(['FB, GLAD TO HEAR', 'GUD TO HEAR']) }
+    { test: t => moodOf(t), say: t => moodOf(t) === 'bad' ? { text: pick(['SRI TO HEAR. CW CALMS THE MIND', 'HANG IN THERE HON']), mood: 'concern' } : pick(['FB, GLAD TO HEAR', 'GUD TO HEAR']) }
   ];
 
   // m is the conversation memory; it is updated in place. Keys in KEEP survive between visits.
@@ -324,12 +324,12 @@ window.Amos = (() => {
     m.order = FIRST.concat(MORE.slice().sort(() => Math.random() - .5));
     const back = m.last === today();
     m.visits = (m.visits || 0) + 1; m.last = today();
-    // 27 April: Samuel Morse's birthday (1791). Amos never forgets it.
+    // 27 April: Samuel Morse's birthday (1791). Dottie never forgets it.
     const d = new Date(), extra = d.getMonth() === 3 && d.getDate() === 27 ? ' TODAY IS SAMUEL MORSE BDAY.' : '';
-    if (!m.name) { m.asked.name = true; m.lastQ = 'name'; m.nq = 1; return `${greeting()}. I AM AMOS.${extra} UR NAME? K`; }
+    if (!m.name) { m.asked.name = true; m.lastQ = 'name'; m.nq = 1; return `${greeting()}. I AM DOTTIE.${extra} UR NAME? K`; }
     m.asked.name = true;
     let hello = `${greeting()} ${m.name}, GUD TO HEAR U AGN.`;
-    if (m.bday === mmdd()) hello = `${greeting()} ${m.name}. HAPPY BDAY OM.`;
+    if (m.bday === mmdd()) hello = `${greeting()} ${m.name}. HAPPY BDAY HON.`;
     else if (back) hello = `${greeting()} ${m.name}. BACK SO SOON? FB.`;
     else if (m.visits % 10 === 0) hello = `${greeting()} ${m.name}. THIS IS OUR ${m.visits}TH QSO. FB.`;
     // Pick up something he remembers about you.
@@ -393,7 +393,7 @@ window.Amos = (() => {
     if (!parts.length) {
       if (q === 'mood' && !isGreeting) add('R R');
       else if (isYes(t)) add('FB');
-      else if (isNo(t)) add('OK OM');
+      else if (isNo(t)) add('OK HON');
       else if (isGreeting) add(`HELLO${nm(m)}`);
       else { mood = 'neutral'; add(`R R, I COPIED ${words(t).slice(0, 4).join(' ')}`); }
     }

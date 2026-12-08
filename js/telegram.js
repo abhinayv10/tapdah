@@ -1,4 +1,4 @@
-// Today's telegram: one short message a day, the same for everyone, sent by Amos.
+// Today's telegram: one short message a day, the same for everyone, sent by Dottie.
 // Pure logic, no DOM: which message is today's, scoring and the share text. app.js draws it.
 window.Telegram = (() => {
   'use strict';
@@ -7,11 +7,11 @@ window.Telegram = (() => {
   const START = 1000, FLOOR = 50;
   const COST = { wrong: 50, slow: 100, pat: 100, rev: 200 };
 
-  // [message, what Amos says about it afterwards]
+  // [message, what Dottie says about it afterwards]
   const MSGS = [
     ['COFFEE IS HOT', 'First thing I send every morning. The night operator likes to know.'],
     ['TRAIN IS LATE', 'The 6:15 again. Forty years on that line and it was never once on time.'],
-    ['MEET AT THE DEPOT', 'My wife sent me that the week we met. She keyed faster than me even then.'],
+    ['MEET AT THE DEPOT', 'My Walt sent me that the week we met. I keyed faster than him even then.'],
     ['STORM ON THE LINE', 'When a storm gets into the wires, the sounder crackles like bacon in a pan.'],
     ['CAT ON MY KEY', 'True story. She walked across my key and sent three Es and a T.'],
     ['ALL IS WELL', 'The best telegram there is. Short, and nobody has to worry.'],
@@ -44,7 +44,7 @@ window.Telegram = (() => {
     ['HOLD THE TRAIN', 'A doctor sent that, running late for the last train out. We held it four minutes.'],
     ['POSTCARD FROM PERU', 'Barnaby again. He\'s up in the Andes and says the llamas are rude to him.'],
     ['BUY MORE STAMPS', 'The postmaster and I shared a counter. He sold stamps, I sold words.'],
-    ['GO TO SLEEP', 'My wife, at two in the morning, from the kitchen. On the key, so she didn\'t have to get up.'],
+    ['GO TO SLEEP', 'My Walt, at two in the morning, from the kitchen. On the key, so he didn\'t have to get up.'],
     ['BRING AN UMBRELLA', 'Rain was coming down the valley. I could hear it on the wires before I saw it.'],
     ['BAND PLAYS AT NINE', 'Saturday dances in the freight shed. I played the spoons, badly.'],
     ['SHIP COMES IN', 'Not ours, the railroad\'s. Half the town met the boat train when a ship came in.'],

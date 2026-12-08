@@ -10,6 +10,9 @@ const $=id=>document.getElementById(id);
 
 const st={view:'',wpm:15,gap:1.75,freq:620,vol:.6,level:2,auto:true,hint:true,stats:{},recent:[]};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+// Amos became Dottie: carry over what the old character remembered.
+if(st.amos){if(!st.dottie)st.dottie=st.amos;delete st.amos}
+if(st.amosTale!=null){if(st.dottieTale==null)st.dottieTale=st.amosTale;delete st.amosTale}
 const firstVisit=!st.view;
 
 let target='K',heard=null,answered=false,freeText='',down=false,t0=0,cur='',gapT=0,wordT=0,live=null,raf=0,playing=false,ac=null,osc=null,gn=null,timers=[];
@@ -132,7 +135,7 @@ function endLetter(){
   else if(st.view==='practice'){closeGroup(ch,ch=='?'?'x':'');P.addChar(REV[sent]?ch:'*');wordT=setTimeout(()=>{P.addChar(' ');wordGap()},unit()*4*st.gap)}
   else if(st.view==='free'){
     closeGroup(ch,ch=='?'?'x':'');freeText+=ch;renderFree();
-    const said={SOS:'Amos heard that. He says hang in there.','73':'73 to you too, from Amos.',BARNABY:'Barnaby says “quite right”. He didn’t read it.',AMOS:'Amos looks up from his coffee.'}[freeText.split(' ').pop()];
+    const said={SOS:'Dottie heard that. She says hang in there, hon.','73':'73 to you too, from Dottie.',BARNABY:'Barnaby says “quite right”. He didn’t read it.',DOTTIE:'Dottie looks up from her coffee.'}[freeText.split(' ').pop()];
     if(said)toast(said);
     wordT=setTimeout(()=>{freeText+=' ';wordGap();renderFree()},unit()*4*st.gap);
   }else closeGroup(ch,ch=='?'?'x':'');
@@ -224,28 +227,28 @@ $('reset').addEventListener('click',()=>{
   q.hidden=true;st.stats={};st.recent=[];st.level=2;target='K';levelChanged();toast('Progress cleared');
 });
 
-/* ---------- practice with Amos ---------- */
+/* ---------- practice with Dottie ---------- */
 const P=(()=>{
-  const el=$('amos'),log=$('log'),who=document.querySelector('.bwho');
+  const el=$('dottie'),log=$('log'),who=document.querySelector('.bwho');
   let mem=null,started=false,ended=false,busy=false,reply='',lastText='',moodT=0,nodT=0;
-  if(!st.amos)st.amos={};
+  if(!st.dottie)st.dottie={};
   if(st.pshow===undefined)st.pshow=true;
 
   const setState=s=>{for(const c of['send','listen','think'])el.classList.toggle(c,c===s)};
   function mood(m){el.classList.remove('happy','puzzled','concern');if(m&&m!=='neutral')el.classList.add(m);clearTimeout(moodT);moodT=setTimeout(()=>el.classList.remove('happy','puzzled','concern'),1800)}
   (function blink(){el.classList.add('blink');setTimeout(()=>el.classList.remove('blink'),130);setTimeout(blink,2200+Math.random()*4000)})();
-  (function clock(){const d=new Date(),h=d.getHours()%12,m=d.getMinutes();$('am-hr').setAttribute('transform',`rotate(${h*30+m/2})`);$('am-min').setAttribute('transform',`rotate(${m*6})`);setTimeout(clock,30000)})();
+  (function clock(){const d=new Date(),h=d.getHours()%12,m=d.getMinutes();$('dt-hr').setAttribute('transform',`rotate(${h*30+m/2})`);$('dt-min').setAttribute('transform',`rotate(${m*6})`);setTimeout(clock,30000)})();
 
-  const glossFor=t=>{const seen=new Set();return t.split(' ').filter(w=>Amos.GLOSS[w]&&!seen.has(w)&&seen.add(w)).map(w=>`<b>${esc(w)}</b> ${esc(Amos.GLOSS[w])}`).join(' · ')};
+  const glossFor=t=>{const seen=new Set();return t.split(' ').filter(w=>Dottie.GLOSS[w]&&!seen.has(w)&&seen.add(w)).map(w=>`<b>${esc(w)}</b> ${esc(Dottie.GLOSS[w])}`).join(' · ')};
   function addMsg(kind,text){
     const d=document.createElement('div');d.className='msgc '+kind;
-    d.innerHTML=kind==='me'?`<span class="who">You</span>${esc(text)}`:'<span class="who">Amos</span><span class="tx"><span class="hid">· · ·</span></span><span class="gl" hidden></span>';
+    d.innerHTML=kind==='me'?`<span class="who">You</span>${esc(text)}`:'<span class="who">Dottie</span><span class="tx"><span class="hid">· · ·</span></span><span class="gl" hidden></span>';
     log.appendChild(d);log.scrollTop=log.scrollHeight;return d;
   }
   function fillAm(d,text,show){
     const tx=d.querySelector('.tx'),gl=d.querySelector('.gl');
     if(show){tx.textContent=text;gl.innerHTML=glossFor(text);gl.hidden=!gl.innerHTML}
-    else{tx.innerHTML='<span class="hid">'+'·'.repeat(Math.min(text.length,18))+'</span><br><button class="rev">Show what he sent</button>';gl.hidden=true;tx.querySelector('.rev').addEventListener('click',()=>fillAm(d,text,true))}
+    else{tx.innerHTML='<span class="hid">'+'·'.repeat(Math.min(text.length,18))+'</span><br><button class="rev">Show what she sent</button>';gl.hidden=true;tx.querySelector('.rev').addEventListener('click',()=>fillAm(d,text,true))}
     log.scrollTop=log.scrollHeight;
   }
   function bubble(text,n){
@@ -259,17 +262,17 @@ const P=(()=>{
     if(!started){h.innerHTML='';return}
     if(ended){h.innerHTML='Conversation over. Send anything to start a new one.';return}
     if(busy){h.innerHTML='';return}
-    h.innerHTML='Try: '+Amos.hints(mem).map(x=>{const [fixed,ph]=x.split(' + ');const say=/^[A-Z0-9 ?]+$/.test(fixed)?` data-say="${esc(fixed)}"`:'';return `<button${say} title="Tap to hear it">${esc(fixed)}${ph?` <i>+ ${esc(ph)}</i>`:''}</button>`}).join('');
+    h.innerHTML='Try: '+Dottie.hints(mem).map(x=>{const [fixed,ph]=x.split(' + ');const say=/^[A-Z0-9 ?]+$/.test(fixed)?` data-say="${esc(fixed)}"`:'';return `<button${say} title="Tap to hear it">${esc(fixed)}${ph?` <i>+ ${esc(ph)}</i>`:''}</button>`}).join('');
   }
 
   function say(text){
     lastText=text;busy=true;setState('send');renderHints();
-    who.textContent='Amos is sending';
+    who.textContent='Dottie is sending';
     const d=addMsg('am');
     const {seg}=toUnits(text,st.gap),ends=seg.filter(s=>s.type==='letter').map(s=>s.start+s.len),pos=[...text].map((c,i)=>c===' '?-1:i).filter(i=>i>=0);
     let shown=0,done=false;
     bubble(text,0);
-    const finish=()=>{if(done)return;done=true;busy=false;el.classList.remove('tap');setState('listen');who.textContent=ended?'Amos signed off':'Amos is listening';bubble(text,-1);fillAm(d,text,st.pshow);renderHints()};
+    const finish=()=>{if(done)return;done=true;busy=false;el.classList.remove('tap');setState('listen');who.textContent=ended?'Dottie signed off':'Dottie is listening';bubble(text,-1);fillAm(d,text,st.pshow);renderHints()};
     const ok=play(text,{
       mark:(m,on)=>el.classList.toggle('tap',on),
       unit:i=>{while(shown<ends.length&&ends[shown]<=i+1)shown++;bubble(text,shown?pos[shown-1]+1:0)},
@@ -277,9 +280,9 @@ const P=(()=>{
     },st.wpm,st.gap);
     if(!ok)finish();
   }
-  // What Amos remembers about you between visits (Amos.KEEP lists it).
-  const keep=()=>{st.amos=Object.fromEntries(Amos.KEEP.filter(k=>mem[k]!=null).map(k=>[k,mem[k]]));save()};
-  function fresh(){mem=Object.assign({},st.amos);ended=false;started=true;$('pstart').hidden=true;log.innerHTML='';const t=Amos.start(mem);keep();return t}
+  // What Dottie remembers about you between visits (Dottie.KEEP lists it).
+  const keep=()=>{st.dottie=Object.fromEntries(Dottie.KEEP.filter(k=>mem[k]!=null).map(k=>[k,mem[k]]));save()};
+  function fresh(){mem=Object.assign({},st.dottie);ended=false;started=true;$('pstart').hidden=true;log.innerHTML='';const t=Dottie.start(mem);keep();return t}
   function begin(){stopPlay();reply='';renderReply();tapeEl.innerHTML='';grp=null;const text=fresh();setTimeout(()=>say(text),200)}
 
   function send(){
@@ -290,10 +293,10 @@ const P=(()=>{
     if(!started||ended)fresh();
     stopPlay();
     addMsg('me',text.replace(/\*/g,'?'));reply='';renderReply();wordGap();grp=null;
-    const r=Amos.reply(text,mem);
+    const r=Dottie.reply(text,mem);
     keep();
     if(!r)return;
-    busy=true;renderHints();setState('think');who.textContent='Amos is thinking';
+    busy=true;renderHints();setState('think');who.textContent='Dottie is thinking';
     setTimeout(()=>{
       mood(r.mood);
       if(r.wpm){st.wpm=Math.min(30,Math.max(5,st.wpm+r.wpm));renderSet();save()}
@@ -310,43 +313,43 @@ const P=(()=>{
   function keying(){if(!busy)setState('listen')}
   function enter(){
     renderSet();renderReply();renderHints();
-    if(!started){$('pstart').hidden=false;who.textContent='Amos is at his desk';$('btext').textContent=st.amos.name?`He remembers you, ${st.amos.name}. Say hello to start.`:'He has a fresh coffee and time to chat. Say hello to start.';setState('listen')}
-    else{$('pstart').hidden=true;who.textContent=ended?'Amos signed off':'Amos is listening';bubble(lastText,-1);setState('listen')}
+    if(!started){$('pstart').hidden=false;who.textContent='Dottie is at her desk';$('btext').textContent=st.dottie.name?`She remembers you, ${st.dottie.name}. Say hello to start.`:'She has a fresh coffee and time to chat. Say hello to start.';setState('listen')}
+    else{$('pstart').hidden=true;who.textContent=ended?'Dottie signed off':'Dottie is listening';bubble(lastText,-1);setState('listen')}
   }
 
-  // Easter egg: click Amos when he isn't busy.
+  // Easter egg: click Dottie when she isn't busy.
   const TALES=[
-    'Amos taps the DEPOT sign. Same sign since 1956, on the same nail.',
-    'He blows on his coffee. It has been too hot to drink for forty years.',
-    'Amos straightens his eyeshade. “Keeps the lamp out of my eyes. And green is my colour.”',
-    'A postcard from Barnaby is tucked behind the clock. It says “Wish you were here.” Amos never did find out where “here” was.',
-    'He checks the wall clock against his pocket watch. Both agree the 6:15 is late.',
-    'Amos leans in. “Barnaby thinks I don’t know about the nodding. I know about the nodding.”'
+    'Dottie taps the DEPOT sign. Same sign since 1956, on the same nail.',
+    'She blows on her coffee. It has been too hot to drink for forty years.',
+    'Dottie straightens her eyeshade. “Keeps the lamp out of my eyes, hon. And green is my colour.”',
+    'A postcard from Barnaby is tucked behind the clock. It says “Wish you were here.” Dottie never did find out where “here” was.',
+    'She checks the wall clock against her wristwatch. Both agree the 6:15 is late.',
+    'Dottie leans in. “Barnaby thinks I don’t know about the nodding. I know about the nodding.”'
   ];
   el.addEventListener('click',()=>{
     if(busy||playing)return;
-    const n=(st.amosTale||0)%TALES.length;st.amosTale=n+1;save();
-    who.textContent='Amos';$('btext').textContent=TALES[n];mood('happy');
+    const n=(st.dottieTale||0)%TALES.length;st.dottieTale=n+1;save();
+    who.textContent='Dottie';$('btext').textContent=TALES[n];mood('happy');
   });
 
-  $('gloss').innerHTML=Object.entries(Amos.GLOSS).map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
+  $('gloss').innerHTML=Object.entries(Dottie.GLOSS).map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
   $('pstart').addEventListener('click',begin);
   $('psend').addEventListener('click',send);
   $('pdel').addEventListener('click',del);
   $('pagn').addEventListener('click',()=>{if(lastText&&!busy)say(lastText)});
   $('pnew').addEventListener('click',()=>{begin();window.scrollTo({top:0,behavior:'smooth'})});
-  $('pforget').addEventListener('click',()=>{st.amos={};if(mem)for(const k of Amos.KEEP)delete mem[k];save();toast('Amos has forgotten you')});
+  $('pforget').addEventListener('click',()=>{st.dottie={};if(mem)for(const k of Dottie.KEEP)delete mem[k];save();toast('Dottie has forgotten you')});
   $('pslow').addEventListener('click',()=>{st.wpm=Math.max(5,st.wpm-2);renderSet();save()});
   $('pfast').addEventListener('click',()=>{st.wpm=Math.min(30,st.wpm+2);renderSet();save()});
   $('pshow').addEventListener('change',e=>{st.pshow=e.target.checked;save()});
   $('hints').addEventListener('click',e=>{const b=e.target.closest('button[data-say]');if(b&&!busy)play(b.dataset.say)});
-  // The telegram page borrows Amos: same character, same face.
+  // The telegram page borrows Dottie: same character, same face.
   const face={state:setState,mood,tap:on=>el.classList.toggle('tap',on)};
   return {send,addChar,del,keying,enter,face};
 })();
 
 /* ---------- today's telegram ---------- */
-// One short message a day from Amos, the same for everyone (js/telegram.js picks it and scores it).
+// One short message a day from Dottie, the same for everyone (js/telegram.js picks it and scores it).
 const T=(()=>{
   const TG=window.Telegram,SHARE_URL='https://abhinayv10.github.io/tapdah/#telegram';
   const who=document.querySelector('.bwho');
@@ -363,7 +366,7 @@ const T=(()=>{
   }
   const say=(w,t,ghost)=>{who.textContent=w;$('btext').innerHTML=ghost?`<span class="ghost">${esc(t)}</span>`:esc(t)};
   function note(){
-    say(g.practice?'Amos, about that one':'Amos, about today’s telegram',msg.note);
+    say(g.practice?'Dottie, about that one':'Dottie, about today’s telegram',msg.note);
     if(msg.link)$('btext').insertAdjacentHTML('beforeend',` <a class="blink-link" href="${esc(msg.link)}" target="_blank" rel="noopener">Visit Barnaby →</a>`);
   }
   const cursor=()=>g.got.findIndex((c,i)=>!g.lock[i]&&!c);
@@ -405,10 +408,10 @@ const T=(()=>{
   }
 
   function listen(){
-    const finish=()=>{P.face.tap(false);P.face.state('listen');heardIt=true;if(g.done)note();else say('Amos is listening','That’s the lot. Type what you heard, then press Check. I’ll send it again as often as you like.')};
+    const finish=()=>{P.face.tap(false);P.face.state('listen');heardIt=true;if(g.done)note();else say('Dottie is listening','That’s the lot. Type what you heard, then press Check. I’ll send it again as often as you like.')};
     const ok=play(g.text,{mark:(m,on)=>P.face.tap(on),done:finish,stop:finish},g.slow?Math.max(5,st.wpm-5):st.wpm,g.slow?st.gap+1:st.gap);
     if(!ok){finish();toast('Sound is blocked in this browser');return}
-    P.face.state('send');say('Amos is sending','Listen closely…',true);
+    P.face.state('send');say('Dottie is sending','Listen closely…',true);
     $('tglisten').firstChild.textContent='Play it again';
   }
   function type(c){if(g.done)return;const i=cursor();if(i<0)return;g.got[i]=c;persist();render()}
@@ -452,8 +455,8 @@ const T=(()=>{
     $('tgslot').appendChild($('scene'));$('pstart').hidden=true;
     P.face.state('listen');
     if(g.done)note();
-    else if(heardIt)say('Amos is listening','Type what you heard, then press Check. Press Play to hear it again.');
-    else say('Amos has today’s telegram',g.got.some(Boolean)?'Back for another listen? Press Play and I’ll send it again.':'One came in on the wire this morning. Press Play and I’ll send it to you.');
+    else if(heardIt)say('Dottie is listening','Type what you heard, then press Check. Press Play to hear it again.');
+    else say('Dottie has today’s telegram',g.got.some(Boolean)?'Back for another listen? Press Play and I’ll send it again.':'One came in on the wire this morning. Press Play and I’ll send it to you.');
     if(!heardIt)$('tglisten').firstChild.textContent='Play the telegram';
     if(!g.done)$('tgmsg').textContent=g.practice?'Practice: this one doesn’t count.':`${g.text.replace(/ /g,'').length} letters`;
     render();renderStats();
@@ -496,7 +499,7 @@ function show(v){
   else if(v==='free'){renderFree();renderChart()}
   else if(v==='practice'){$('pslot').appendChild($('scene'));P.enter()}
   else if(v==='telegram')T.enter();
-  document.title=v==='intro'?'Tapdah · Learn Morse code with a telegraph key':{send:'Send lesson',listen:'Listen drill',free:'Free key',practice:'Practice with Amos',telegram:'Today’s telegram'}[v]+' · Tapdah';
+  document.title=v==='intro'?'Tapdah · Learn Morse code with a telegraph key':{send:'Send lesson',listen:'Listen drill',free:'Free key',practice:'Practice with Dottie',telegram:'Today’s telegram'}[v]+' · Tapdah';
 }
 window.addEventListener('hashchange',()=>{show(location.hash.slice(1));window.scrollTo(0,0)});
 
