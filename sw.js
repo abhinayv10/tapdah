@@ -1,6 +1,6 @@
 // Network-first for the app's own files so updates arrive straight away; cache is the offline fallback.
 // Bump CACHE when the file list changes.
-const CACHE = 'morse-trainer-v1';
+const CACHE = 'tapdah-v1';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

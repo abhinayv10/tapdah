@@ -1,6 +1,7 @@
 {
-  "name": "Morse Key Trainer",
-  "short_name": "Morse",
+  "id": "./",
+  "name": "Tapdah: Learn Morse code",
+  "short_name": "Tapdah",
   "description": "Learn Morse code by ear with a telegraph key you play with the spacebar.",
   "start_url": "./",
   "scope": "./",

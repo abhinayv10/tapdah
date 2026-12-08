@@ -229,7 +229,7 @@ function show(v){
   if(v==='send')renderSend();
   else if(v==='listen'){heard=null;answered=false;$('ltarget').textContent='?';$('smsg').textContent='Press Play to hear the first character.';$('replay').firstChild.textContent='Play';renderListenGrid();renderChart()}
   else if(v==='free'){renderFree();renderChart()}
-  document.title=v==='intro'?'Morse Key Trainer':{send:'Send lesson',listen:'Listen drill',free:'Free key'}[v]+' · Morse Key Trainer';
+  document.title=v==='intro'?'Tapdah · Learn Morse code with a telegraph key':{send:'Send lesson',listen:'Listen drill',free:'Free key'}[v]+' · Tapdah';
 }
 window.addEventListener('hashchange',()=>{show(location.hash.slice(1));window.scrollTo(0,0)});
 
