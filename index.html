@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -269,135 +269,98 @@
         <p class="btext" id="btext"></p>
         <button class="btn solid" id="pstart">Say hello to Dottie</button>
       </div>
-      <svg id="dottie" class="dottie" viewBox="0 0 420 380" role="img" aria-label="Dottie, an old telegraph operator with curly grey hair, a green eyeshade and round glasses on a beaded chain, sitting at her desk with a telegraph key">
-        <defs>
-          <linearGradient id="dt-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b412e"/><stop offset="1" stop-color="#3b291d"/></linearGradient>
-          <radialGradient id="dt-glow" cx=".82" cy=".1" r=".7"><stop offset="0" stop-color="#ffd27a" stop-opacity=".38"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-          <radialGradient id="dt-skin" cx=".42" cy=".35" r=".75"><stop offset="0" stop-color="#f6cfae"/><stop offset="1" stop-color="#d99a74"/></radialGradient>
-          <linearGradient id="dt-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a35"/><stop offset="1" stop-color="#4e2f1b"/></linearGradient>
-          <linearGradient id="dt-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5d27a"/><stop offset=".55" stop-color="#d4a537"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
-          <linearGradient id="dt-shirt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d0bd"/><stop offset=".5" stop-color="#efe8da"/><stop offset="1" stop-color="#d4cab6"/></linearGradient>
-        </defs>
-        <rect width="420" height="380" fill="url(#dt-wall)"/>
-        <rect y="236" width="420" height="80" fill="#33241a"/>
-        <rect y="234" width="420" height="5" fill="#6e4c33"/>
-        <rect width="420" height="380" fill="url(#dt-glow)"/>
-        <!-- a postcard from Barnaby, tucked behind the clock -->
-        <g transform="translate(84 92) rotate(14)">
-          <rect width="40" height="27" rx="2" fill="#efe2c4"/>
-          <rect x="29" y="4" width="8" height="10" fill="#b8452f"/>
-          <path d="M5 9h18M5 14h16M5 19h19" stroke="#8a7a62" stroke-width="1.4"/>
+      <svg id="dottie" class="dottie" viewBox="0 0 420 380" role="img" aria-label="Dottie, an old telegraph operator with silver curls, round glasses and a green eyeshade, wearing a navy cardigan and pearls, sitting at her desk with a telegraph key">
+      <defs>
+        <linearGradient id="dt-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b412e"/><stop offset="1" stop-color="#3b291d"/></linearGradient>
+        <radialGradient id="dt-glow" cx=".82" cy=".1" r=".7"><stop offset="0" stop-color="#ffd27a" stop-opacity=".38"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="dt-skin" cx=".42" cy=".35" r=".75"><stop offset="0" stop-color="#f6cfae"/><stop offset="1" stop-color="#d99a74"/></radialGradient>
+        <linearGradient id="dt-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a35"/><stop offset="1" stop-color="#4e2f1b"/></linearGradient>
+        <linearGradient id="dt-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5d27a"/><stop offset=".55" stop-color="#d4a537"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
+        <linearGradient id="dt-shirt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6ecf2"/><stop offset=".5" stop-color="#f7f9fb"/><stop offset="1" stop-color="#e6ecf2"/></linearGradient>
+      </defs>
+      <rect width="420" height="380" fill="url(#dt-wall)"/>
+      <rect y="236" width="420" height="80" fill="#33241a"/>
+      <rect y="234" width="420" height="5" fill="#6e4c33"/>
+      <rect width="420" height="380" fill="url(#dt-glow)"/>
+      <g transform="translate(66 80)">
+        <circle r="33" fill="#2b1d15"/><circle r="28" fill="#f3e6cf"/>
+        <g stroke="#2b1d15" stroke-width="3" stroke-linecap="round"><path d="M0 -24v5M0 24v-5M-24 0h5M24 0h-5"/></g>
+        <line id="dt-hr" y2="-13" stroke="#2b1d15" stroke-width="4" stroke-linecap="round"/>
+        <line id="dt-min" y2="-21" stroke="#2b1d15" stroke-width="2.5" stroke-linecap="round"/>
+        <circle r="3" fill="#8c2f25"/>
+      </g>
+      <g transform="translate(306 58)">
+        <rect width="88" height="30" rx="4" fill="#1c130e" stroke="#8f6a1c" stroke-width="2"/>
+        <text x="44" y="21" text-anchor="middle" font-family="Courier Prime, monospace" font-weight="700" font-size="16" fill="#d4a537">DEPOT</text>
+      </g>
+    
+      <g id="dt-body">
+        <path d="M84 380 C88 312 132 276 210 274 C288 276 332 312 336 380 Z" fill="url(#dt-shirt)"/>
+        <path d="M84 380 C88 312 132 278 188 275 L200 336 L196 380 Z" fill="#2f3e5c"/><path d="M 336 380 C 332 312 288 278 232 275 L 220 336 L 224 380 Z" fill="#2f3e5c"/>
+        <path d="M120 300 C126 296 134 293 142 291" stroke="#222d44" stroke-width="2" fill="none"/>
+        <circle cx="199" cy="350" r="3" fill="#d4a537"/><circle cx="197" cy="370" r="3" fill="#d4a537"/>
+        <path d="M192 236 L228 236 L230 278 Q210 290 190 278 Z" fill="#d79a76"/>
+        <path d="M188 270 L210 292 L195 302 Z" fill="#f8f4ec"/><path d="M232 270 L210 292 L225 302 Z" fill="#f8f4ec"/>
+        <g fill="#f8f4ea" stroke="#d0c7b8" stroke-width=".6"><circle cx="192.0" cy="290.0" r="2.6"/><circle cx="196.5" cy="296.1" r="2.6"/><circle cx="201.0" cy="300.5" r="2.6"/><circle cx="205.5" cy="303.1" r="2.6"/><circle cx="210.0" cy="304.0" r="2.6"/><circle cx="214.5" cy="303.1" r="2.6"/><circle cx="219.0" cy="300.5" r="2.6"/><circle cx="223.5" cy="296.1" r="2.6"/><circle cx="228.0" cy="290.0" r="2.6"/></g>
+    
+        <g id="dt-head">
+          <g fill="#cfcac4"><path d="M210 104 C160 104 140 130 140 170 C140 206 142 236 154 250 L266 250 C278 236 280 206 280 170 C280 130 260 104 210 104 Z"/><circle cx="166" cy="120" r="17"/><circle cx="148" cy="138" r="15"/><circle cx="136" cy="160" r="14"/><circle cx="131" cy="184" r="13"/><circle cx="134" cy="207" r="14"/><circle cx="139" cy="229" r="13"/><circle cx="150" cy="246" r="12"/><circle cx="165" cy="254" r="10"/><circle cx="188" cy="106" r="18"/><circle cx="212" cy="102" r="18"/><circle cx="236" cy="108" r="17"/><circle cx="256" cy="124" r="16"/><circle cx="272" cy="144" r="14"/><circle cx="284" cy="168" r="14"/><circle cx="287" cy="193" r="13"/><circle cx="284" cy="216" r="14"/><circle cx="279" cy="236" r="12"/><circle cx="268" cy="250" r="11"/><circle cx="255" cy="256" r="9"/></g>
+            <path d="M146 176 a6 6 0 0 1 9 5 M140 214 a6 6 0 0 1 9 5 M270 168 a6 6 0 0 0 -9 5 M274 206 a6 6 0 0 0 -9 5 M268 236 a5 5 0 0 0 -8 4" stroke="#b3ada6" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="151" cy="190" rx="10" ry="15" fill="#e3a984"/><ellipse cx="269" cy="190" rx="10" ry="15" fill="#e3a984"/>
+          
+          <ellipse cx="210" cy="178" rx="60" ry="70" fill="url(#dt-skin)"/>
+          <g fill="#dad5cf"><circle cx="172" cy="134" r="12"/><circle cx="192" cy="126" r="13"/><circle cx="214" cy="124" r="13"/><circle cx="236" cy="128" r="12"/><circle cx="252" cy="138" r="10"/></g>
+          <path d="M152 150 Q210 128 268 150 L268 158 Q210 136 152 158 Z" fill="#1f5a3a"/>
+          <path d="M140 156 Q210 122 280 156 Q284 168 270 168 Q210 146 150 168 Q136 168 140 156 Z" fill="#2f9a63" opacity=".78"/>
+          <path d="M150 168 Q210 146 270 168" stroke="#a6e3bf" stroke-width="2" fill="none" opacity=".6"/>
+          <path id="dt-brL" d="M173 174 Q186 166 200 171" stroke="#bdb6ae" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path id="dt-brR" d="M220 171 Q234 166 247 174" stroke="#bdb6ae" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <g id="dt-eyes" fill="#2a2118"><circle cx="188" cy="189" r="4"/><circle cx="232" cy="189" r="4"/><circle cx="189.5" cy="187.5" r="1.2" fill="#fff"/><circle cx="233.5" cy="187.5" r="1.2" fill="#fff"/></g>
+          <ellipse class="lid" cx="188" cy="189" rx="10" ry="8" fill="#eab894"/>
+          <ellipse class="lid" cx="232" cy="189" rx="10" ry="8" fill="#eab894"/>
+          <path d="M182 184 l-2.5 -3.5 M186 183 l-1 -4 M238 184 l2.5 -3.5 M234 183 l1 -4" stroke="#2a2118" stroke-width="1.5" stroke-linecap="round"/>
+          <g fill="rgba(255,255,255,.14)" stroke="#a07a2a" stroke-width="2.5"><circle cx="188" cy="189" r="15"/><circle cx="232" cy="189" r="15"/></g>
+          <path d="M203 187 Q210 182 217 187 M173 186 L156 182 M247 186 L264 182" stroke="#a07a2a" stroke-width="2.5" fill="none"/>
+          <path d="M166 196 l-7 -3 M166 201 l-7 1 M254 196 l7 -3 M254 201 l7 1" stroke="#c98a66" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="175" cy="212" r="9" fill="#e88f78" opacity=".35"/><circle cx="245" cy="212" r="9" fill="#e88f78" opacity=".35"/>
+          <path d="M210 192 C202 205 199 217 210 218 C221 217 218 205 210 192 Z" fill="#d68b68"/>
+          <path class="mouth" id="dt-mN" d="M198 230 Q210 239 222 230" stroke="#c0505a" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          <path class="mouth" id="dt-mS" d="M195 228 Q210 246 225 228 Q210 233 195 228 Z" fill="#5a1f1c" stroke="#c0505a" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse class="mouth" id="dt-mO" cx="210" cy="234" rx="4" ry="5" fill="#5a1f1c" stroke="#c0505a" stroke-width="1.5"/>
         </g>
-        <!-- wall clock: hands set to the real time -->
-        <g transform="translate(66 80)">
-          <circle r="33" fill="#2b1d15"/>
-          <circle r="28" fill="#f3e6cf"/>
-          <g stroke="#2b1d15" stroke-width="3" stroke-linecap="round"><path d="M0 -24v5M0 24v-5M-24 0h5M24 0h-5"/></g>
-          <line id="dt-hr" y2="-13" stroke="#2b1d15" stroke-width="4" stroke-linecap="round"/>
-          <line id="dt-min" y2="-21" stroke="#2b1d15" stroke-width="2.5" stroke-linecap="round"/>
-          <circle r="3" fill="#8c2f25"/>
-        </g>
-        <!-- depot sign -->
-        <g transform="translate(306 58)">
-          <rect width="88" height="30" rx="4" fill="#1c130e" stroke="#8f6a1c" stroke-width="2"/>
-          <text x="44" y="21" text-anchor="middle" font-family="Courier Prime, monospace" font-weight="700" font-size="16" fill="#d4a537">DEPOT</text>
-        </g>
-
-        <g id="dt-body">
-          <path d="M84 380 C88 312 132 276 210 274 C288 276 332 312 336 380 Z" fill="url(#dt-shirt)"/>
-          <path d="M84 380 C88 312 132 278 184 275 L205 336 L197 380 Z" fill="#5e3a52"/>
-          <path d="M336 380 C332 312 288 278 236 275 L215 336 L223 380 Z" fill="#5e3a52"/>
-          <path d="M184 278 L204 336 L197 380 M236 278 L216 336 L223 380" stroke="#4a2c40" stroke-width="5" fill="none"/>
-          <path d="M120 300 C126 296 134 293 142 291 M300 300 C294 296 286 293 278 291" stroke="#4a2c40" stroke-width="2" fill="none"/>
-          <circle cx="203" cy="350" r="3.4" fill="#f6f1e7" stroke="#bfb3a0"/><circle cx="200" cy="370" r="3.4" fill="#f6f1e7" stroke="#bfb3a0"/>
-          <path d="M192 236 L228 236 L230 278 Q210 290 190 278 Z" fill="#d79a76"/>
-          <path d="M187 271 C180 288 192 302 209 295 L210 284 Z" fill="#fbf7ef" stroke="#d6cbb7" stroke-width="1.5"/>
-          <path d="M233 271 C240 288 228 302 211 295 L210 284 Z" fill="#fbf7ef" stroke="#d6cbb7" stroke-width="1.5"/>
-          <ellipse cx="210" cy="300" rx="6" ry="7.5" fill="#c8664f" stroke="#d4a537" stroke-width="2"/>
-          <ellipse cx="210.5" cy="300" rx="2.8" ry="4.2" fill="#f6e9d8"/>
-
-          <g id="dt-head">
-            <!-- curls behind the face -->
-            <g fill="#c9c3ba">
-              <circle cx="160" cy="132" r="17"/><circle cx="148" cy="152" r="19"/><circle cx="139" cy="174" r="18"/><circle cx="141" cy="197" r="16"/><circle cx="150" cy="217" r="13"/>
-              <circle cx="260" cy="132" r="17"/><circle cx="272" cy="152" r="19"/><circle cx="281" cy="174" r="18"/><circle cx="279" cy="197" r="16"/><circle cx="270" cy="217" r="13"/>
-            </g>
-            <g fill="#ddd8d0">
-              <circle cx="152" cy="146" r="12"/><circle cx="143" cy="170" r="11"/><circle cx="146" cy="194" r="10"/>
-              <circle cx="268" cy="146" r="12"/><circle cx="277" cy="170" r="11"/><circle cx="274" cy="194" r="10"/>
-            </g>
-            <!-- a pencil tucked in her curls -->
-            <g transform="rotate(-28 276 150)"><rect x="248" y="146" width="56" height="7" rx="1.5" fill="#e8b23a"/><path d="M304 146 l9 3.5 -9 3.5z" fill="#efd7ac"/><path d="M310 148.3 l3 1.2 -3 1.2z" fill="#2a2118"/><rect x="244" y="146" width="6" height="7" fill="#d98b8b"/></g>
-            <ellipse cx="151" cy="190" rx="10" ry="15" fill="#e3a984"/><ellipse cx="269" cy="190" rx="10" ry="15" fill="#e3a984"/>
-            <circle cx="151" cy="207" r="4.2" fill="#fbf7ef" stroke="#c9bfae" stroke-width="1"/><circle cx="269" cy="207" r="4.2" fill="#fbf7ef" stroke="#c9bfae" stroke-width="1"/>
-            <ellipse cx="210" cy="178" rx="60" ry="70" fill="url(#dt-skin)"/>
-            <!-- curls over the forehead, under the eyeshade -->
-            <g fill="#e6e2db">
-              <circle cx="160" cy="134" r="14"/><circle cx="176" cy="117" r="16"/><circle cx="193" cy="108" r="16"/><circle cx="210" cy="105" r="17"/><circle cx="227" cy="108" r="16"/><circle cx="244" cy="117" r="16"/><circle cx="260" cy="134" r="14"/>
-            </g>
-            <path d="M168 120 q6 -7 13 -1 M186 108 q7 -6 13 0 M204 104 q6 -6 12 0 M221 107 q7 -6 13 0 M239 114 q7 -5 12 2" stroke="#bdb6ab" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <!-- green eyeshade -->
-            <path d="M152 150 Q210 128 268 150 L268 158 Q210 136 152 158 Z" fill="#1f5a3a"/>
-            <path d="M140 156 Q210 122 280 156 Q284 168 270 168 Q210 146 150 168 Q136 168 140 156 Z" fill="#2f9a63" opacity=".78"/>
-            <path d="M150 168 Q210 146 270 168" stroke="#a6e3bf" stroke-width="2" fill="none" opacity=".6"/>
-            <path id="dt-brL" d="M173 174 Q186 166 200 171" stroke="#a39689" stroke-width="4" stroke-linecap="round" fill="none"/>
-            <path id="dt-brR" d="M220 171 Q234 166 247 174" stroke="#a39689" stroke-width="4" stroke-linecap="round" fill="none"/>
-            <g id="dt-eyes" fill="#2a2118"><circle cx="188" cy="189" r="4"/><circle cx="232" cy="189" r="4"/><circle cx="189.5" cy="187.5" r="1.2" fill="#fff"/><circle cx="233.5" cy="187.5" r="1.2" fill="#fff"/></g>
-            <ellipse class="lid" cx="188" cy="189" rx="10" ry="8" fill="#eab894"/>
-            <ellipse class="lid" cx="232" cy="189" rx="10" ry="8" fill="#eab894"/>
-            <g fill="rgba(255,255,255,.14)" stroke="#a07a2a" stroke-width="2.5">
-              <circle cx="188" cy="189" r="15"/><circle cx="232" cy="189" r="15"/>
-            </g>
-            <path d="M203 187 Q210 182 217 187 M173 186 L156 182 M247 186 L264 182" stroke="#a07a2a" stroke-width="2.5" fill="none"/>
-            <path d="M178 186 l-5 -2.5 M179 183 l-3.5 -4 M242 186 l5 -2.5 M241 183 l3.5 -4" stroke="#2a2118" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M157 183 Q149 232 180 264 M263 183 Q271 232 240 264" stroke="#d4a537" stroke-width="2.2" stroke-dasharray="0.1 4.5" stroke-linecap="round" fill="none"/>
-            <circle cx="175" cy="212" r="9" fill="#e88f78" opacity=".35"/><circle cx="245" cy="212" r="9" fill="#e88f78" opacity=".35"/>
-            <path d="M210 192 C202 205 199 217 210 218 C221 217 218 205 210 192 Z" fill="#d68b68"/>
-            <path class="mouth" id="dt-mN" d="M200 233 Q210 238 220 233" stroke="#b0413d" stroke-width="4" stroke-linecap="round" fill="none"/>
-            <path class="mouth" id="dt-mS" d="M195 230 Q210 246 225 230" stroke="#b0413d" stroke-width="4" stroke-linecap="round" fill="none"/>
-            <ellipse class="mouth" id="dt-mO" cx="210" cy="235" rx="4.5" ry="5.5" fill="#8a2f2a" stroke="#b0413d" stroke-width="1.5"/>
-          </g>
-        </g>
-
-        <!-- desk -->
-        <rect y="314" width="420" height="66" fill="url(#dt-wood)"/>
-        <rect y="314" width="420" height="4" fill="#b07a4c"/>
-        <!-- sounder lamp -->
-        <rect x="64" y="302" width="24" height="12" rx="3" fill="#1c130e"/>
-        <circle id="dt-lamp" cx="76" cy="298" r="8" fill="#4a3a1e" stroke="#1c130e" stroke-width="3"/>
-        <!-- her key -->
-        <rect x="100" y="302" width="92" height="14" rx="4" fill="#5a3620"/>
-        <rect x="108" y="296" width="76" height="7" rx="2" fill="url(#dt-brass)"/>
-        <!-- right arm (on the key): rolled-up sleeve, bare forearm -->
-        <path d="M106 334 Q138 316 172 292" stroke="#b97d5c" stroke-width="23" stroke-linecap="round" fill="none"/>
-        <path d="M106 334 Q138 316 172 292" stroke="#e7ad88" stroke-width="19" stroke-linecap="round" fill="none"/>
-        <path d="M134 284 Q100 304 101 332 Q110 331 120 325" stroke="#b5a990" stroke-width="35" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <path d="M134 284 Q100 304 101 332 Q110 331 120 325" stroke="#ece4d4" stroke-width="31" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <path d="M114 312 L128 336" stroke="#d6ccb6" stroke-width="8" stroke-linecap="round"/>
-        <path d="M100 299 L125 305" stroke="#8c2f25" stroke-width="6" stroke-linecap="round"/>
-        <g id="dt-lever">
-          <rect x="112" y="287" width="82" height="6" rx="3" fill="url(#dt-brass)"/>
-          <ellipse cx="186" cy="285" rx="15" ry="6" fill="#120d0a"/>
-          <ellipse cx="186" cy="281" rx="15" ry="5" fill="#2a221c"/>
-          <ellipse cx="183" cy="277" rx="15" ry="9" fill="#e7ad88"/>
-          <path d="M175 275 q8 -4 18 0 M174 280 q9 -3 19 0" stroke="#c98a66" stroke-width="1.5" fill="none"/>
-        </g>
-        <!-- left arm resting: rolled-up sleeve, bare forearm -->
-        <path d="M314 334 Q290 320 266 311" stroke="#b97d5c" stroke-width="23" stroke-linecap="round" fill="none"/>
-        <path d="M314 334 Q290 320 266 311" stroke="#e7ad88" stroke-width="19" stroke-linecap="round" fill="none"/>
-        <path d="M286 284 Q320 304 319 332 Q310 331 300 325" stroke="#b5a990" stroke-width="35" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <path d="M286 284 Q320 304 319 332 Q310 331 300 325" stroke="#ece4d4" stroke-width="31" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <path d="M306 312 L292 336" stroke="#d6ccb6" stroke-width="8" stroke-linecap="round"/>
-        <path d="M320 299 L295 305" stroke="#8c2f25" stroke-width="6" stroke-linecap="round"/>
-        <path d="M277 327 L286 309" stroke="#6b4a2a" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="281.5" cy="318" r="5" fill="#f3e6cf" stroke="#b08a3a" stroke-width="2"/>
-        <ellipse cx="258" cy="310" rx="15" ry="9" fill="#e7ad88"/>
-        <path d="M248 307 q10 -3 20 0" stroke="#c98a66" stroke-width="1.5" fill="none"/>
-        <!-- mug -->
-        <rect x="350" y="286" width="26" height="30" rx="4" fill="#f3e6cf"/>
-        <path d="M376 293 q10 0 10 8 q0 8 -10 8" stroke="#f3e6cf" stroke-width="4" fill="none"/>
-        <path class="steam" d="M358 278 q-4 -8 2 -14 q5 -6 0 -14 M368 278 q-4 -8 2 -14 q5 -6 0 -14" stroke="#f3e6cf" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".45"/>
-      </svg>
+      </g>
+    
+      <rect y="314" width="420" height="66" fill="url(#dt-wood)"/>
+      <rect y="314" width="420" height="4" fill="#b07a4c"/>
+      <rect x="64" y="302" width="24" height="12" rx="3" fill="#1c130e"/>
+      <circle id="dt-lamp" cx="76" cy="298" r="8" fill="#4a3a1e" stroke="#1c130e" stroke-width="3"/>
+      <rect x="100" y="302" width="92" height="14" rx="4" fill="#5a3620"/>
+      <rect x="108" y="296" width="76" height="7" rx="2" fill="url(#dt-brass)"/>
+      <path d="M106 334 Q138 316 172 292" stroke="#b97d5c" stroke-width="23" stroke-linecap="round" fill="none"/>
+      <path d="M106 334 Q138 316 172 292" stroke="#e7ad88" stroke-width="19" stroke-linecap="round" fill="none"/>
+      <path d="M134 284 Q100 304 101 332 Q110 331 120 325" stroke="#b5a990" stroke-width="35" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M134 284 Q100 304 101 332 Q110 331 120 325" stroke="#f7f9fb" stroke-width="31" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M114 312 L128 336" stroke="#e6ecf2" stroke-width="8" stroke-linecap="round"/>
+      <path d="M100 299 L125 305" stroke="#8c2f25" stroke-width="6" stroke-linecap="round"/>
+      <g id="dt-lever">
+        <rect x="112" y="287" width="82" height="6" rx="3" fill="url(#dt-brass)"/>
+        <ellipse cx="186" cy="285" rx="15" ry="6" fill="#120d0a"/>
+        <ellipse cx="186" cy="281" rx="15" ry="5" fill="#2a221c"/>
+        <ellipse cx="183" cy="277" rx="15" ry="9" fill="#e7ad88"/>
+        <path d="M175 275 q8 -4 18 0 M174 280 q9 -3 19 0" stroke="#b97d5c" stroke-width="1.5" fill="none"/>
+      </g>
+      <path d="M314 334 Q290 320 266 311" stroke="#b97d5c" stroke-width="23" stroke-linecap="round" fill="none"/>
+      <path d="M314 334 Q290 320 266 311" stroke="#e7ad88" stroke-width="19" stroke-linecap="round" fill="none"/>
+      <path d="M286 284 Q320 304 319 332 Q310 331 300 325" stroke="#b5a990" stroke-width="35" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M286 284 Q320 304 319 332 Q310 331 300 325" stroke="#f7f9fb" stroke-width="31" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M306 312 L292 336" stroke="#e6ecf2" stroke-width="8" stroke-linecap="round"/>
+      <path d="M320 299 L295 305" stroke="#8c2f25" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="258" cy="310" rx="15" ry="9" fill="#e7ad88"/>
+      <path d="M248 307 q10 -3 20 0" stroke="#b97d5c" stroke-width="1.5" fill="none"/>
+      <rect x="350" y="286" width="26" height="30" rx="4" fill="#f3e6cf"/>
+      <path d="M376 293 q10 0 10 8 q0 8 -10 8" stroke="#f3e6cf" stroke-width="4" fill="none"/>
+      <path class="steam" d="M358 278 q-4 -8 2 -14 q5 -6 0 -14 M368 278 q-4 -8 2 -14 q5 -6 0 -14" stroke="#f3e6cf" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".45"/>
+    </svg>
     </div></div>
 
     <div class="chatcol">
@@ -500,8 +463,8 @@
 <button class="spacebar" id="spacebar" aria-label="Spacebar: tap for a dit, hold for a dah"><span class="sb-cap">space</span><span class="sb-sub" id="sbsub">tap = dit · hold = dah</span></button>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/dottie.js?v=8"></script>
-<script src="js/telegram.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/dottie.js?v=9"></script>
+<script src="js/telegram.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>

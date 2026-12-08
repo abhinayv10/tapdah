@@ -323,7 +323,7 @@ const P=(()=>{
     'She blows on her coffee. It has been too hot to drink for forty years.',
     'Dottie straightens her eyeshade. “Keeps the lamp out of my eyes, hon. And green is my colour.”',
     'A postcard from Barnaby is tucked behind the clock. It says “Wish you were here.” Dottie never did find out where “here” was.',
-    'She checks the wall clock against her wristwatch. Both agree the 6:15 is late.',
+    'She checks the wall clock, then checks it again. The 6:15 is late.',
     'Dottie leans in. “Barnaby thinks I don’t know about the nodding. I know about the nodding.”'
   ];
   el.addEventListener('click',()=>{
