@@ -23,6 +23,6 @@ On phones and tablets a big on-screen spacebar sits at the bottom of the screen:
 
 A static, no-build web app. Installable and works offline (service worker). Progress is kept in the browser's localStorage.
 
-Next door: [Globenaut](https://abhinayv10.github.io/globenaut/), a geography app in the same style, where Dottie's friend Professor Barnaby keeps a map room.
+Next door: [Mapdah](https://abhinayv10.github.io/mapdah/), a geography app in the same style, where Dottie's friend Professor Barnaby keeps a map room.
 
 Run locally by opening `index.html`, or serve the folder (`npx serve .`) to test install/offline.

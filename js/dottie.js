@@ -91,7 +91,7 @@ window.Dottie = (() => {
     'EVERY MORNING I SEND BARNABY THE WX. I ALWAYS SAY FINE. I DONT LOOK OUTSIDE HI HI',
     'BETWEEN U ES ME, I DONT THINK BARNABY CAN READ CW. HE JUST NODS HI HI'
   ];
-  const EGG_WORDS = ['BARNABY', 'GLOBENAUT', 'MAP', 'MAPS', 'ATLAS', 'GEOGRAPHY', 'GEOGRAPHER', 'GLOBE', 'LLAMA', 'LLAMAS', 'PERU', 'COFFEE', 'CUPPA'];
+  const EGG_WORDS = ['BARNABY', 'MAPDAH', 'GLOBENAUT', 'MAP', 'MAPS', 'ATLAS', 'GEOGRAPHY', 'GEOGRAPHER', 'GLOBE', 'LLAMA', 'LLAMAS', 'PERU', 'COFFEE', 'CUPPA'];
 
   // Questions he asks to keep the chat going. need(m) false means he already knows the answer.
   // mine: his own answer, for when you send it back (ES U? / HBU?).
@@ -268,7 +268,7 @@ window.Dottie = (() => {
   // Things you can bring up any time. First match wins; up to two topics answered per message.
   // Each: test(t, m) -> true, then say(t, m) -> text or { text, mood }.
   const TOPICS = [
-    { test: t => any(t, EGG_WORDS.slice(0, 8)), say: (t, m) => next(m, 'barn', BARNABY) },
+    { test: t => any(t, EGG_WORDS.slice(0, 9)), say: (t, m) => next(m, 'barn', BARNABY) },
     { test: t => any(t, ['LLAMA', 'LLAMAS', 'PERU']), say: () => 'BARNABY SAYS THE LLAMAS IN PERU WERE RUDE. I SAY HE WAS RUDE FIRST HI HI' },
     { test: t => any(t, ['COFFEE', 'CUPPA']), say: () => 'COFFEE IS ALWAYS HOT HR. I HAVE NOT LET IT GO COLD IN 40 YRS' },
     { test: t => any(t, ['HRU', 'HW']) || /HOW (R|ARE) (U|YOU)|HOW IS IT GOING|HOWS IT GOING|HOW ARE THINGS/.test(t),

@@ -2,7 +2,7 @@
 // Pure logic, no DOM: which message is today's, scoring and the share text. app.js draws it.
 window.Telegram = (() => {
   'use strict';
-  // Numbered from the same day as Globenaut's Mystery Country, so both daily games share a number.
+  // Numbered from the same day as Mapdah's Mystery Country, so both daily games share a number.
   const EPOCH = '2026-12-01';
   const START = 1000, FLOOR = 50;
   const COST = { wrong: 50, slow: 100, pat: 100, rev: 200 };
@@ -27,7 +27,7 @@ window.Telegram = (() => {
     ['GOOD FIST', 'Your fist is the way you send. Every operator\'s is different, like handwriting.'],
     ['HAPPY BIRTHDAY MOM', 'Birthday telegrams were the nicest ones to send. I always slowed down for them.'],
     ['ON MY WAY', 'Three little words. Probably the most common telegram ever sent.'],
-    ['MAP ROOM NEXT DOOR', 'Barnaby\'s map room is just next door. Go and see him, he\'d like the company. Take a jumper: he never lights the stove.', 'https://abhinayv10.github.io/globenaut/'],
+    ['MAP ROOM NEXT DOOR', 'Barnaby\'s map room is just next door. Go and see him, he\'d like the company. Take a jumper: he never lights the stove.', 'https://abhinayv10.github.io/mapdah/'],
     ['THE OWL IS BACK', 'An owl nests above the depot clock. She hoots right on the hour. Keeps better time than the 6:15.'],
     ['PIE IN THE OVEN', 'Sent home every Friday. Cherry, usually.'],
     ['LOST MY HAT', 'The wind took it off the platform and onto a freight car. For all I know it\'s still travelling.'],
