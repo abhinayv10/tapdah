@@ -1,0 +1,276 @@
+{
+'use strict';
+const M={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','.':'.-.-.-',',':'--..--','?':'..--..','/':'-..-.','=':'-...-'};
+const REV=Object.fromEntries(Object.entries(M).map(([k,v])=>[v,k]));
+const KOCH='KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X'.split('');
+const ORDER=Object.keys(M);
+const VIEWS=['intro','send','listen','free'];
+const KEY='morse-trainer.v1';
+const $=id=>document.getElementById(id);
+
+const st={view:'',wpm:15,gap:1.75,freq:620,vol:.6,level:2,auto:true,hint:true,stats:{},recent:[]};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const firstVisit=!st.view;
+
+let target='K',heard=null,answered=false,freeText='',down=false,t0=0,cur='',gapT=0,wordT=0,live=null,raf=0,playing=false,ac=null,osc=null,gn=null,timers=[];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unit=()=>1200/st.wpm;
+const pat=p=>p.split('').map(c=>`<i class="${c=='.'?'d':'h'}"></i>`).join('');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const lessonSet=()=>KOCH.slice(0,st.level);
+const acc=c=>{const s=st.stats[c];return s&&s.n?s.ok/s.n:null};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+
+/* ---------- timing ---------- */
+// Text -> one entry per unit of time (1 = tone, 0 = silence), plus labelled segments for diagrams.
+function toUnits(text){
+  const u=[],seg=[];
+  const words=text.toUpperCase().trim().split(/\s+/);
+  words.forEach((w,wi)=>{
+    [...w].forEach((ch,ci)=>{
+      const p=M[ch];if(!p)return;
+      const s=u.length;
+      [...p].forEach((sym,si)=>{if(si)u.push(0);const n=sym=='.'?1:3;for(let k=0;k<n;k++)u.push(1)});
+      seg.push({type:'letter',ch,start:s,len:u.length-s});
+      if(ci<w.length-1){seg.push({type:'gap',n:3,start:u.length,len:3});u.push(0,0,0)}
+    });
+    if(wi<words.length-1){seg.push({type:'gap',n:7,start:u.length,len:7});for(let k=0;k<7;k++)u.push(0)}
+  });
+  return {u,seg};
+}
+
+/* ---------- audio ---------- */
+function audio(){
+  try{
+    if(!ac){
+      ac=new(window.AudioContext||window.webkitAudioContext)();
+      gn=ac.createGain();gn.gain.value=0;gn.connect(ac.destination);
+      osc=ac.createOscillator();osc.type='sine';osc.connect(gn);osc.start();
+    }
+    osc.frequency.value=st.freq;
+    if(ac.state==='suspended')ac.resume();
+    return true;
+  }catch(e){return false}
+}
+const level=()=>st.vol*.35;
+function toneOn(){if(!audio())return;const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setTargetAtTime(level(),t,.004)}
+function toneOff(){if(!ac)return;const t=ac.currentTime;gn.gain.cancelScheduledValues(t);gn.gain.setTargetAtTime(0,t,.004)}
+function stopPlay(){timers.forEach(clearTimeout);timers=[];playing=false;if(ac){gn.gain.cancelScheduledValues(0);gn.gain.setValueAtTime(0,ac.currentTime)}}
+// Plays text; cb.unit(i,on) fires per unit, cb.mark(m,on) per dot/dash, cb.done() at the end.
+function play(text,cb={},wpm){
+  if(!audio())return;
+  stopPlay();
+  const {u}=toUnits(text),d=1200/(wpm||st.wpm)/1000,v=level(),start=ac.currentTime+.06,lead=60;
+  let m=-1;
+  u.forEach((on,i)=>{
+    const t=start+i*d,prev=u[i-1]||0;
+    if(on&&!prev){gn.gain.setTargetAtTime(v,t,.004);m++;const mi=m;timers.push(setTimeout(()=>cb.mark&&cb.mark(mi,true),lead+i*d*1000))}
+    if(!on&&prev){gn.gain.setTargetAtTime(0,t,.004);const mi=m;timers.push(setTimeout(()=>cb.mark&&cb.mark(mi,false),lead+i*d*1000))}
+    timers.push(setTimeout(()=>cb.unit&&cb.unit(i,on),lead+i*d*1000));
+  });
+  const end=start+u.length*d;
+  gn.gain.setTargetAtTime(0,end,.004);
+  playing=true;
+  timers.push(setTimeout(()=>{if(u[u.length-1]&&cb.mark)cb.mark(m,false);playing=false;cb.done&&cb.done()},lead+u.length*d*1000));
+}
+
+/* ---------- introduction ---------- */
+function tapeGroups(text){return [...text].map(c=>c===' '?'<div class="grp sp"></div>':`<div class="grp"><div class="marks">${pat(M[c])}</div><b>${esc(c)}</b></div>`).join('')}
+function lightMarks(root){const marks=[...root.querySelectorAll('i')];return (m,on)=>{if(marks[m])marks[m].classList.toggle('lit',on)}}
+$('heroTape').innerHTML=tapeGroups('HELLO');
+$('heroPlay').addEventListener('click',()=>{const root=$('heroTape');root.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));play('HELLO',{mark:lightMarks(root)},12)});
+for(const b of document.querySelectorAll('[data-say]'))b.addEventListener('click',()=>play(b.dataset.say,{},12));
+
+const COMBO=['A','N','S','O'];
+function showCombo(c){$('combo').innerHTML=pat(M[c])+`<b>${esc(c)} = ${esc(M[c].replace(/\./g,'di').replace(/-/g,'dah').replace(/(di|dah)(?=d)/g,'$1-').replace(/di$/,'dit'))}</b>`}
+$('comboBtns').innerHTML=COMBO.map(c=>`<button class="tbtn" data-c="${c}">Hear ${c}</button>`).join('');
+$('comboBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showCombo(b.dataset.c);play(b.dataset.c,{mark:lightMarks($('combo'))},12)});
+showCombo('A');
+
+(function timeline(){
+  const {u,seg}=toUnits('HI MA'),tl=$('timeline');
+  tl.style.gridTemplateColumns=`repeat(${u.length},minmax(0,1fr))`;
+  tl.innerHTML=u.map(on=>`<span class="u${on?' on':''}"></span>`).join('')+
+    seg.map(s=>`<span class="${s.type=='letter'?'tl':'tg'}" style="grid-row:2;grid-column:${s.start+1}/span ${s.len}">${s.type=='letter'?esc(s.ch):s.n}</span>`).join('');
+  const cells=[...tl.querySelectorAll('.u')];
+  $('tlPlay').addEventListener('click',()=>{cells.forEach(c=>c.classList.remove('lit'));play('HI MA',{unit:(i,on)=>{cells.forEach(c=>c.classList.remove('lit'));if(cells[i])cells[i].classList.add('lit')},done:()=>cells.forEach(c=>c.classList.remove('lit'))},10)});
+})();
+
+/* ---------- paper tape ---------- */
+const strip=$('strip');
+let grp=null;
+function newGroup(){const g=document.createElement('div');g.className='grp';g.innerHTML='<div class="marks"></div><b></b>';strip.appendChild(g);while(strip.children.length>60)strip.firstChild.remove();return g}
+function closeGroup(ch,cls){if(!grp)return;grp.querySelector('b').textContent=ch;if(cls)grp.classList.add(cls);grp=null}
+function wordGap(){const g=document.createElement('div');g.className='grp sp';strip.appendChild(g)}
+function printChar(c,cls){const g=newGroup();g.querySelector('.marks').innerHTML=pat(M[c]);g.querySelector('b').textContent=c;if(cls)g.classList.add(cls)}
+for(const w of['CQ','HI']){for(const c of w)printChar(c,'ex');wordGap()}
+
+/* ---------- keying ---------- */
+function press(){
+  if(down)return;
+  if(playing)stopPlay();
+  down=true;t0=performance.now();clearTimeout(gapT);clearTimeout(wordT);
+  toneOn();$('key').classList.add('on');
+  if(!grp)grp=newGroup();
+  live=document.createElement('i');live.className='d live';grp.querySelector('.marks').appendChild(live);
+  const tick=()=>{if(!down)return;live.className=(performance.now()-t0<unit()*2?'d':'h')+' live';raf=requestAnimationFrame(tick)};tick();
+}
+function release(){
+  if(!down)return;down=false;cancelAnimationFrame(raf);toneOff();$('key').classList.remove('on');
+  const s=performance.now()-t0<unit()*2?'.':'-';
+  if(live){live.className=s=='.'?'d':'h';live=null}
+  cur+=s;
+  gapT=setTimeout(endLetter,unit()*3*st.gap);
+}
+function endLetter(){
+  const ch=REV[cur]||'?',sent=cur;cur='';
+  if(st.view==='send')judge(ch,sent);
+  else if(st.view==='free'){
+    closeGroup(ch,ch=='?'?'x':'');freeText+=ch;renderFree();
+    wordT=setTimeout(()=>{freeText+=' ';wordGap();renderFree()},unit()*4*st.gap);
+  }else closeGroup(ch,ch=='?'?'x':'');
+}
+
+/* ---------- send lesson ---------- */
+function record(c,ok){const s=st.stats[c]||(st.stats[c]={ok:0,n:0});s.n++;if(ok)s.ok++;st.recent.push(ok);if(st.recent.length>20)st.recent.shift()}
+function pick(avoid){
+  const pool=lessonSet();if(pool.length<2)return pool[0];
+  const w=pool.map((c,i)=>{const a=acc(c);return c===avoid?0:(a==null?3:1+3*(1-a))+(i===pool.length-1?1.5:0)});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0&&w[i])return pool[i]}
+  return pool.find(c=>c!==avoid);
+}
+function flash(cls){const p=$('prompt');p.classList.remove('ok','bad');void p.offsetWidth;p.classList.add(cls);clearTimeout(flash.t);flash.t=setTimeout(()=>p.classList.remove(cls),700)}
+const spoken=p=>p.replace(/\./g,'·').replace(/-/g,'–');
+function judge(ch,sent){
+  const ok=ch===target;closeGroup(ch,ok?'ok':'x');record(target,ok);flash(ok?'ok':'bad');
+  if(ok){$('lmsg').textContent='Correct.';levelCheck();setTimeout(()=>{if(st.view==='send'){target=pick(target);renderSend()}},550)}
+  else{$('lmsg').innerHTML=`You sent <b>${esc(spoken(sent))}</b>${ch!='?'?', which is <b>'+esc(ch)+'</b>':', which is not a character'}. Listen and try again.`;setTimeout(()=>play(target),300)}
+  save();renderChart();renderLesson();
+}
+function levelCheck(){
+  const r=st.recent,ok=r.filter(Boolean).length;
+  if(st.auto&&r.length>=15&&ok/r.length>=.9&&st.level<KOCH.length){
+    st.level++;st.recent=[];target=KOCH[st.level-1];toast('New character unlocked: '+target);
+    if(st.view==='send')setTimeout(renderSend,600);
+  }
+}
+function renderSend(){
+  $('target').textContent=target;$('tpat').innerHTML=pat(M[target]);$('tpat').classList.toggle('hide',!st.hint);
+  $('hintb').textContent=st.hint?'Hide pattern':'Show pattern';$('hintb').setAttribute('aria-pressed',String(st.hint));
+  renderLesson();renderChart();
+}
+function renderLesson(){
+  const r=st.recent,ok=r.filter(Boolean).length,pct=r.length?Math.round(ok/r.length*100):0;
+  const fill=st.auto?Math.min(100,Math.round(pct/.9*Math.min(1,r.length/15))):pct;
+  $('lesson').innerHTML=`Lesson ${st.level} of ${KOCH.length}: <b>${esc(lessonSet().join(' '))}</b><br>Last ${r.length} tries: ${pct}% right${st.auto&&st.level<KOCH.length?'. The next character unlocks at 90% over 15 or more tries.':''}<div class="meter"><span style="width:${fill}%"></span></div>`;
+}
+
+/* ---------- listen drill ---------- */
+function nextListen(){
+  heard=pick(heard);answered=false;$('ltarget').textContent='?';
+  $('smsg').textContent='Press the character on your keyboard, or tap it below.';
+  $('replay').firstChild.textContent='Play again';
+  setTimeout(()=>play(heard),150);
+}
+function renderListenGrid(){$('lgrid').innerHTML=lessonSet().map(c=>`<button data-c="${esc(c)}" aria-label="Answer ${esc(c)}">${esc(c)}</button>`).join('')}
+function answer(c){
+  if(!heard||answered)return;answered=true;
+  const ok=c===heard;record(heard,ok);flash(ok?'ok':'bad');$('ltarget').textContent=heard;
+  printChar(heard,ok?'ok':'x');
+  $('smsg').innerHTML=ok?'Correct.':`It was <b>${esc(heard)}</b> (${esc(spoken(M[heard]))}). You chose <b>${esc(c)}</b>.`;
+  if(ok)levelCheck();
+  save();renderChart();renderListenGrid();
+  setTimeout(()=>{if(st.view==='listen')nextListen()},ok?900:2000);
+}
+function listenAction(){if(!heard||answered)nextListen();else play(heard)}
+
+/* ---------- free key ---------- */
+function renderFree(){$('out').innerHTML=esc(freeText)+'<span class="cur"></span>';$('out').scrollTop=1e6}
+
+/* ---------- chart ---------- */
+function renderChart(){
+  const s=new Set(lessonSet());
+  $('chart').innerHTML=ORDER.map(c=>{
+    const a=acc(c),n=st.stats[c]?.n||0;
+    return `<button class="cell${s.has(c)?'':' lock'}${st.view==='send'&&c===target?' cur':''}" data-c="${esc(c)}" aria-label="${esc(c)}: ${n?Math.round(a*100)+'% right over '+n+' tries':'no tries yet'}. Play."><span class="ch">${esc(c)}</span><span class="mk">${pat(M[c])}</span><span class="acc"><span style="width:${a==null?0:Math.round(a*100)}%"></span></span></button>`;
+  }).join('');
+}
+
+/* ---------- settings ---------- */
+function renderSet(){
+  for(const k of['wpm','gap','freq','vol'])$(k).value=st[k];
+  $('o-wpm').textContent=st.wpm+' wpm';$('dit').textContent='One dit lasts '+Math.round(unit())+' ms.';
+  $('o-gap').textContent=st.gap+'×';$('o-freq').textContent=st.freq+' Hz';$('o-vol').textContent=Math.round(st.vol*100)+'%';
+  $('auto').checked=st.auto;
+}
+for(const k of['wpm','gap','freq','vol'])$(k).addEventListener('input',e=>{st[k]=+e.target.value;if(k==='freq'&&osc)osc.frequency.value=st.freq;renderSet();save()});
+$('freq').addEventListener('change',()=>play('E'));
+$('auto').addEventListener('change',e=>{st.auto=e.target.checked;save();renderLesson()});
+function levelChanged(){st.recent=[];if(!lessonSet().includes(target))target=pick();renderListenGrid();if(st.view==='send')renderSend();else renderChart();save()}
+$('lvup').addEventListener('click',()=>{if(st.level<KOCH.length){st.level++;target=KOCH[st.level-1];levelChanged()}});
+$('lvdown').addEventListener('click',()=>{if(st.level>2){st.level--;levelChanged()}});
+$('reset').addEventListener('click',()=>{
+  const q=$('resetq');
+  if(q.hidden){q.hidden=false;clearTimeout(q.t);q.t=setTimeout(()=>q.hidden=true,4000);return}
+  q.hidden=true;st.stats={};st.recent=[];st.level=2;target='K';levelChanged();toast('Progress cleared');
+});
+
+/* ---------- views ---------- */
+function show(v){
+  if(!VIEWS.includes(v))v='intro';
+  if(down)release();
+  stopPlay();clearTimeout(gapT);clearTimeout(wordT);cur='';grp=null;
+  st.view=v;save();
+  for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  $('intro').hidden=v!=='intro';$('trainer').hidden=v==='intro';
+  for(const m of['send','listen','free'])$('v-'+m).hidden=m!==v;
+  if(v==='send')renderSend();
+  else if(v==='listen'){heard=null;answered=false;$('ltarget').textContent='?';$('smsg').textContent='Press Play to hear the first character.';$('replay').firstChild.textContent='Play';renderListenGrid();renderChart()}
+  else if(v==='free'){renderFree();renderChart()}
+  document.title=v==='intro'?'Morse Key Trainer':{send:'Send lesson',listen:'Listen drill',free:'Free key'}[v]+' · Morse Key Trainer';
+}
+window.addEventListener('hashchange',()=>{show(location.hash.slice(1));window.scrollTo(0,0)});
+
+$('hear').addEventListener('click',()=>play(target));
+$('skip').addEventListener('click',()=>{target=pick(target);$('lmsg').textContent='Tap the spacebar for a dit, hold it for a dah.';renderSend()});
+$('hintb').addEventListener('click',()=>{st.hint=!st.hint;renderSend();save()});
+$('replay').addEventListener('click',listenAction);
+$('lnext').addEventListener('click',nextListen);
+$('lgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(b.dataset.c)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(freeText.trim());toast('Copied')}catch(e){toast('Copy was blocked')}});
+$('bksp').addEventListener('click',()=>{freeText=freeText.replace(/.$/,'');renderFree()});
+$('clear').addEventListener('click',()=>{freeText='';strip.innerHTML='';grp=null;renderFree()});
+$('chart').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)play(b.dataset.c)});
+
+/* ---------- input ---------- */
+const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!['range','checkbox'].includes(e.target.type);
+document.addEventListener('keydown',e=>{
+  if(typing(e)||st.view==='intro'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st.view==='listen')listenAction();else press();return}
+  if(e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();if(st.view==='send')play(target);else if(st.view==='listen')listenAction();return}
+  if(st.view==='listen'&&e.key.length===1){const c=e.key.toUpperCase();if(M[c]){e.preventDefault();answer(c)}}
+});
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&st.view!=='intro'){e.preventDefault();release()}});
+const key=$('key');
+key.addEventListener('pointerdown',e=>{e.preventDefault();try{key.setPointerCapture(e.pointerId)}catch(x){}press()});
+key.addEventListener('pointerup',release);
+key.addEventListener('pointercancel',release);
+key.addEventListener('click',e=>e.preventDefault());
+window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+
+/* ---------- install + offline ---------- */
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
+$('install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;toast('Installed')});
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- boot ---------- */
+target=lessonSet()[lessonSet().length-1];
+renderSet();
+const h=location.hash.slice(1);
+show(VIEWS.includes(h)?h:(firstVisit?'intro':st.view));
+}

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Morse Key Trainer</title>
+<meta name="description" content="Learn Morse code by ear with a telegraph key you play with the spacebar. Starts with what dots and dashes are, then lessons, a listening drill and free keying.">
+<meta name="theme-color" content="#2b1d15">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#intro"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo"/></svg>Morse Key Trainer</a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#intro" data-v="intro">Introduction</a>
+    <a href="#send" data-v="send">Send lesson</a>
+    <a href="#listen" data-v="listen">Listen drill</a>
+    <a href="#free" data-v="free">Free key</a>
+  </nav>
+</div></header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#2b1d15"/><circle cx="9" cy="16" r="3.5" fill="#d4a537"/><rect x="15" y="12.5" width="12" height="7" rx="3.5" fill="#f7e9a6"/></symbol>
+</svg>
+
+<!-- ============ INTRODUCTION ============ -->
+<div id="intro" class="view">
+  <section class="hero band"><div class="wrap">
+    <h1>Morse code is letters made of short and long beeps</h1>
+    <div class="hero-text">
+      <p class="lead">Each letter is a short rhythm of two sounds. Learn the rhythm for each letter and you can send and read messages with a single key, a flashlight or a tap on a table.</p>
+      <div class="row">
+        <button class="btn solid" id="heroPlay">Hear “HELLO”</button>
+        <a class="btn" href="#send">Start the first lesson</a>
+      </div>
+    </div>
+    <div class="hero-tape" aria-label="HELLO written in Morse code">
+      <div class="tape big-tape"><div class="strip static" id="heroTape"></div></div>
+      <p class="cap">This is HELLO. The marks light up as you hear them.</p>
+    </div>
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <h2>A dot and a dash are the only two sounds</h2>
+    <p class="sub">Every character is built from these two signals. Morse operators call them <b>dit</b> and <b>dah</b>, because you learn them by ear, not by looking.</p>
+    <div class="dd">
+      <article class="ddcard">
+        <div class="ddname"><span class="glyph d"></span><div><h3>Dot, or “dit”</h3><p>The short signal.</p></div></div>
+        <div class="ruler"><span class="on"></span><span></span><span></span></div>
+        <p class="rl">1 unit long</p>
+        <p>The <b>unit</b> sets the pace of Morse. Every other length is counted in units. At 15 words per minute, one unit lasts 80 milliseconds.</p>
+        <button class="tbtn" data-say="E">Hear a dot</button>
+      </article>
+      <article class="ddcard">
+        <div class="ddname"><span class="glyph h"></span><div><h3>Dash, or “dah”</h3><p>The long signal.</p></div></div>
+        <div class="ruler"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+        <p class="rl">3 units long, three times a dot</p>
+        <p>A dash is not just “a longer beep”. It is exactly three dots long, and keeping that ratio is what makes your sending readable.</p>
+        <button class="tbtn" data-say="T">Hear a dash</button>
+      </article>
+      <article class="ddcard">
+        <div class="ddname"><span class="glyph ex">A</span><div><h3>Put together</h3><p>Letters are short patterns.</p></div></div>
+        <div class="combo" id="combo"></div>
+        <p>Try thinking of <b>A</b> as “di-dah” rather than “dot dash”. Practised operators recognise a whole letter by its rhythm, the way you recognise a word without spelling it out.</p>
+        <div class="row tight" id="comboBtns"></div>
+      </article>
+    </div>
+  </div></section>
+
+  <section class="sec alt"><div class="wrap">
+    <h2>The silences matter as much as the beeps</h2>
+    <p class="sub">The gaps tell the listener where a letter or a word ends. Here is “HI MA” drawn one unit per square.</p>
+    <div class="timeline" id="timeline" aria-label="Timing diagram for HI MA"></div>
+    <div class="gaps">
+      <div><b>1 unit</b><span>between the dots and dashes inside a letter</span></div>
+      <div><b>3 units</b><span>between letters</span></div>
+      <div><b>7 units</b><span>between words</span></div>
+    </div>
+    <div class="row"><button class="btn solid dark" id="tlPlay">Play “HI MA”</button></div>
+  </div></section>
+
+  <section class="sec"><div class="wrap two">
+    <div>
+      <h2>How to use the key</h2>
+      <ol class="steps">
+        <li><b>Hold the spacebar</b> like a telegraph key, or press the brass key on screen with your mouse or finger. The tone sounds for as long as you hold.</li>
+        <li><b>Tap for a dit, hold for a dah.</b> Anything held longer than two units counts as a dah. The mark on the paper tape stretches while you hold, so you can see when it switches.</li>
+        <li><b>Stop to finish the letter.</b> After a short silence the app works out what you sent and prints it under the marks. If your letters keep splitting in two, raise <i>Pause before a letter ends</i> in the settings.</li>
+        <li><b>Pick a mode.</b> <i>Send lesson</i> shows a character for you to key. <i>Listen drill</i> plays one for you to name. <i>Free key</i> decodes whatever you send.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Tips that make it stick</h2>
+      <ul class="tips">
+        <li><b>Start with two letters.</b> Lessons begin with K and M and add a new character once you get 90% right. This is the Koch method many radio operators learn with.</li>
+        <li><b>Listen, don’t count.</b> Try not to count dots in your head. Let each letter become a sound you know.</li>
+        <li><b>Keep the letters fast, add space between them.</b> Keep the speed around 15 to 20 words per minute and lengthen the pause between letters while you are new.</li>
+        <li><b>Little and often.</b> Ten minutes a day works better than an hour once a week.</li>
+      </ul>
+      <h3 class="kbh">Keyboard</h3>
+      <table class="kb"><tbody>
+        <tr><td><kbd>Space</kbd></td><td>Key down / up (sending), play again (listening)</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Hear the current character</td></tr>
+        <tr><td><kbd>A</kbd>–<kbd>Z</kbd> <kbd>0</kbd>–<kbd>9</kbd></td><td>Answer in the listen drill</td></tr>
+      </tbody></table>
+    </div>
+  </div></section>
+
+  <section class="sec alt"><div class="wrap two">
+    <div>
+      <h2>Where it came from</h2>
+      <ul class="hist">
+        <li><b>Late 1830s</b>Samuel Morse and Alfred Vail develop the code for the electric telegraph.</li>
+        <li><b>1844</b>The first long-distance telegraph line runs from Washington to Baltimore.</li>
+        <li><b>1865</b>A standard international version is agreed in Paris, close to the code taught here.</li>
+        <li><b>1906</b>· · · – – – · · · (SOS) is adopted as the international distress call.</li>
+        <li><b>1999</b>Ships switch from Morse to satellite distress systems.</li>
+      </ul>
+    </div>
+    <div class="today">
+      <h2>Where it’s used today</h2>
+      <p>Radio amateurs around the world still talk in Morse, because a faint Morse signal can be read through noise that would drown out a voice. Aircraft navigation beacons send their identifying letters in Morse so pilots can check they have tuned the right one. And it works with anything that switches on and off: a light, a buzzer, a tap.</p>
+      <a class="btn solid dark" href="#send">Start the first lesson</a>
+    </div>
+  </div></section>
+</div>
+
+<!-- ============ TRAINER ============ -->
+<div id="trainer" class="view" hidden>
+  <section class="band"><div class="wrap stage">
+    <div class="prompt" id="prompt">
+      <div id="v-send">
+        <div class="lbl">Send this character</div>
+        <div class="big" id="target">K</div>
+        <div class="pat" id="tpat"></div>
+        <div class="msg" id="lmsg">Tap the spacebar for a dit, hold it for a dah.</div>
+        <div class="row">
+          <button class="btn solid" id="hear">Hear it<kbd>Enter</kbd></button>
+          <button class="btn" id="skip">Skip</button>
+          <button class="btn" id="hintb" aria-pressed="true">Hide pattern</button>
+        </div>
+        <div class="lesson" id="lesson"></div>
+      </div>
+      <div id="v-listen" hidden>
+        <div class="lbl">Which character did you hear?</div>
+        <div class="big" id="ltarget">?</div>
+        <div class="msg" id="smsg">Press Play to hear the first character.</div>
+        <div class="row">
+          <button class="btn solid" id="replay">Play<kbd>Space</kbd></button>
+          <button class="btn" id="lnext">Next</button>
+        </div>
+        <div class="letters" id="lgrid"></div>
+      </div>
+      <div id="v-free" hidden>
+        <div class="lbl">Decoded as you send</div>
+        <div class="out" id="out"><span class="cur"></span></div>
+        <div class="row">
+          <button class="btn solid" id="copy">Copy text</button>
+          <button class="btn" id="bksp">Delete last</button>
+          <button class="btn" id="clear">Clear</button>
+        </div>
+      </div>
+    </div>
+    <div class="keybox">
+      <button class="key" id="key" aria-label="Telegraph key: hold to send">
+        <svg viewBox="0 0 440 230" aria-hidden="true">
+          <defs>
+            <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a35"/><stop offset="1" stop-color="#5a3620"/></linearGradient>
+            <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5d27a"/><stop offset=".55" stop-color="#d4a537"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient>
+            <radialGradient id="kn" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#4a4038"/><stop offset="1" stop-color="#0f0c0a"/></radialGradient>
+          </defs>
+          <ellipse cx="220" cy="214" rx="200" ry="10" fill="#000" opacity=".35"/>
+          <path d="M30 168 h380 l-14 40 H44z" fill="#3e2416"/>
+          <rect x="30" y="150" width="380" height="22" rx="6" fill="url(#wd)"/>
+          <rect x="30" y="150" width="380" height="4" rx="2" fill="#b07a4c" opacity=".7"/>
+          <rect x="70" y="138" width="270" height="14" rx="4" fill="url(#br)"/>
+          <circle cx="86" cy="145" r="4" fill="#7a5a18"/><circle cx="324" cy="145" r="4" fill="#7a5a18"/>
+          <rect x="104" y="98" width="10" height="42" fill="url(#br)"/><rect x="122" y="98" width="10" height="42" fill="url(#br)"/>
+          <rect x="292" y="122" width="14" height="18" rx="2" fill="url(#br)"/>
+          <circle cx="299" cy="121" r="5" fill="#c9c2b6"/>
+          <path d="M200 136 q6 -8 0 -16 q-6 -8 0 -16" stroke="#b7b0a5" stroke-width="3" fill="none"/>
+          <g id="lever">
+            <rect x="80" y="112" width="290" height="12" rx="6" fill="url(#br)"/>
+            <rect x="80" y="112" width="290" height="3" rx="1.5" fill="#fff3c4" opacity=".7"/>
+            <circle cx="118" cy="118" r="11" fill="url(#br)" stroke="#8f6a1c" stroke-width="2"/>
+            <circle cx="118" cy="118" r="4" fill="#7a5a18"/>
+            <rect x="296" y="122" width="6" height="6" fill="#c9c2b6"/>
+            <rect x="352" y="96" width="12" height="20" fill="#1c1612"/>
+            <ellipse cx="358" cy="94" rx="40" ry="12" fill="#0f0c0a"/>
+            <ellipse cx="358" cy="86" rx="40" ry="13" fill="url(#kn)"/>
+            <ellipse cx="346" cy="82" rx="14" ry="4" fill="#fff" opacity=".18"/>
+          </g>
+          <circle cx="60" cy="122" r="14" fill="#1c1612"/>
+          <circle id="lamp" cx="60" cy="122" r="10" fill="#4a3a1e"/>
+        </svg>
+      </button>
+      <div class="hint">Hold <kbd>Space</kbd> or press the key</div>
+    </div>
+  </div></section>
+  <div class="tapeband"><div class="tape" aria-live="polite"><div class="strip" id="strip"></div></div></div>
+
+  <main><div class="wrap cols">
+    <div>
+      <div class="panel">
+        <h2>Key settings</h2>
+        <div class="set"><label for="wpm">Speed <output id="o-wpm"></output></label><input type="range" id="wpm" min="5" max="30" step="1"><p id="dit"></p></div>
+        <div class="set"><label for="gap">Pause before a letter ends <output id="o-gap"></output></label><input type="range" id="gap" min="1" max="4" step=".25"><p>Raise this while you are slow. Standard spacing is 1×.</p></div>
+        <div class="set"><label for="freq">Tone pitch <output id="o-freq"></output></label><input type="range" id="freq" min="400" max="900" step="10"></div>
+        <div class="set"><label for="vol">Volume <output id="o-vol"></output></label><input type="range" id="vol" min="0" max="1" step=".05"></div>
+        <label class="check"><input type="checkbox" id="auto"> Unlock the next letter at 90% accuracy</label>
+        <div class="row">
+          <button class="tbtn" id="lvdown">Fewer letters</button>
+          <button class="tbtn" id="lvup">More letters</button>
+          <button class="tbtn" id="reset">Reset progress</button>
+        </div>
+        <p class="note" id="resetq" hidden>Press reset again to erase all accuracy scores.</p>
+      </div>
+      <p class="note">New to Morse? Read the <a href="#intro">introduction</a> for what dots, dashes and gaps are.</p>
+    </div>
+    <div>
+      <h2>Code chart and your accuracy</h2>
+      <div class="chart" id="chart"></div>
+      <p class="note">Click any character to hear it. Faded ones are not in your lesson yet. The blue bar shows how often you have sent or heard it correctly.</p>
+    </div>
+  </div></main>
+</div>
+
+<footer class="foot"><div class="wrap">
+  <span>Morse Key Trainer. Works offline once loaded; progress is saved in this browser.</span>
+  <button class="tbtn" id="install" hidden>Install app</button>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
