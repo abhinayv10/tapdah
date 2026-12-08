@@ -1,6 +1,7 @@
 // Network-first for the app's own files so updates arrive straight away; cache is the offline fallback.
-// Bump CACHE when the file list changes.
-const CACHE = 'tapdah-v2';
+// Bump CACHE when the file list changes, and bump the ?v= on css/js links in index.html on every release
+// so a new page never runs against an old script from the browser's HTTP cache.
+const CACHE = 'tapdah-v3';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/amos.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -24,7 +25,9 @@ self.addEventListener('fetch', e => {
     })));
     return;
   }
-  e.respondWith(fetch(req).then(res => {
+  // no-cache: always revalidate with the server instead of trusting GitHub Pages' 10-minute browser cache.
+  const fresh = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' });
+  e.respondWith(fresh.then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('index.html'))));

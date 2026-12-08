@@ -353,16 +353,17 @@ $('clear').addEventListener('click',()=>{freeText='';strip.innerHTML='';grp=null
 $('chart').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)play(b.dataset.c)});
 
 /* ---------- input ---------- */
+const onControl=e=>!!(e.target&&e.target.closest&&e.target.closest('button,a'));
 const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!['range','checkbox'].includes(e.target.type);
 document.addEventListener('keydown',e=>{
   if(typing(e)||st.view==='intro'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st.view==='listen')listenAction();else press();return}
   if(st.view==='practice'){
-    if(e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();P.send();return}
+    if(e.key==='Enter'&&!onControl(e)){e.preventDefault();P.send();return}
     if(e.key==='Backspace'){e.preventDefault();P.del();return}
     return;
   }
-  if(e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();if(st.view==='send')play(target);else if(st.view==='listen')listenAction();return}
+  if(e.key==='Enter'&&!onControl(e)){e.preventDefault();if(st.view==='send')play(target);else if(st.view==='listen')listenAction();return}
   if(st.view==='listen'&&e.key.length===1){const c=e.key.toUpperCase();if(M[c]){e.preventDefault();answer(c)}}
 });
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&st.view!=='intro'){e.preventDefault();release()}});
