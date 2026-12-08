@@ -137,6 +137,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,.key:focus-visible{outl
 .meter span{display:block;height:100%;background:var(--brass);transition:width .3s}
 .lesson{margin-top:16px;font-size:14px;color:#cdb99c}
 .lesson b{color:var(--cream);font-weight:600}
+.lesson .why{display:block;margin-top:10px;font-size:13px;line-height:1.5}
 .letters{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .letters button{font:700 20px Courier Prime,monospace;width:48px;height:48px;border-radius:10px;border:1px solid rgba(243,230,207,.35);background:rgba(0,0,0,.2);color:var(--tape);cursor:pointer}
 .out{font:700 clamp(22px,3vw,30px)/1.35 Courier Prime,monospace;color:var(--tape);min-height:4.2em;max-height:8em;overflow:auto;overflow-wrap:anywhere;margin:6px 0}

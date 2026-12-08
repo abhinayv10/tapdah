@@ -173,7 +173,7 @@ function renderSend(){
 function renderLesson(){
   const r=st.recent,ok=r.filter(Boolean).length,pct=r.length?Math.round(ok/r.length*100):0;
   const fill=st.auto?Math.min(100,Math.round(pct/.9*Math.min(1,r.length/15))):pct;
-  $('lesson').innerHTML=`Lesson ${st.level} of ${KOCH.length}: <b>${esc(lessonSet().join(' '))}</b><br>Last ${r.length} tries: ${pct}% right${st.auto&&st.level<KOCH.length?'. The next character unlocks at 90% over 15 or more tries.':''}<div class="meter"><span style="width:${fill}%"></span></div>`;
+  $('lesson').innerHTML=`Lesson ${st.level} of ${KOCH.length}: <b>${esc(lessonSet().join(' '))}</b><br>Last ${r.length} tries: ${pct}% right${st.auto&&st.level<KOCH.length?'. The next character unlocks at 90% over 15 or more tries.':''}<div class="meter"><span style="width:${fill}%"></span></div>${st.level<KOCH.length?`<span class="why">${st.level===2?'Why K and M first? They sound nothing alike':'Why not A to Z? Each new letter is picked to sound different from the ones you know'}, so your ear learns each one as a sound instead of counting dots and dashes. More letters join as you improve.</span>`:''}`;
 }
 
 /* ---------- listen drill ---------- */

@@ -1,7 +1,7 @@
 // Network-first for the app's own files so updates arrive straight away; cache is the offline fallback.
 // Bump CACHE when the file list changes, and bump the ?v= on css/js links in index.html on every release
 // so a new page never runs against an old script from the browser's HTTP cache.
-const CACHE = 'tapdah-v6';
+const CACHE = 'tapdah-v7';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/dottie.js', 'js/telegram.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
