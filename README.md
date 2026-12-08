@@ -16,6 +16,8 @@ Learn Morse code by ear with a telegraph key you play with the spacebar.
 
 [![Introduction: HELLO on the paper tape, then what dots and dashes are](docs/screenshot-intro.png)](https://abhinayv10.github.io/tapdah/#intro)
 
+On phones and tablets a big on-screen spacebar sits at the bottom of the screen: tap it for a dit, hold it for a dah.
+
 A static, no-build web app. Installable and works offline (service worker). Progress is kept in the browser's localStorage.
 
 Run locally by opening `index.html`, or serve the folder (`npx serve .`) to test install/offline.

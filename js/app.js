@@ -114,13 +114,13 @@ function press(){
   if(down)return;
   if(playing)stopPlay();
   down=true;t0=performance.now();clearTimeout(gapT);clearTimeout(wordT);
-  toneOn();$('key').classList.add('on');$('pkey').classList.add('on');if(st.view==='practice')P.keying();
+  toneOn();$('key').classList.add('on');$('spacebar').classList.add('on');if(st.view==='practice')P.keying();
   if(!grp)grp=newGroup();
   live=document.createElement('i');live.className='d live';grp.querySelector('.marks').appendChild(live);
   const tick=()=>{if(!down)return;live.className=(performance.now()-t0<unit()*2?'d':'h')+' live';raf=requestAnimationFrame(tick)};tick();
 }
 function release(){
-  if(!down)return;down=false;cancelAnimationFrame(raf);toneOff();$('key').classList.remove('on');$('pkey').classList.remove('on');
+  if(!down)return;down=false;cancelAnimationFrame(raf);toneOff();$('key').classList.remove('on');$('spacebar').classList.remove('on');
   const s=performance.now()-t0<unit()*2?'.':'-';
   if(live){live.className=s=='.'?'d':'h';live=null}
   cur+=s;
@@ -332,6 +332,9 @@ function show(v){
   for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   $('page-intro').hidden=v!=='intro';$('page-trainer').hidden=v==='intro'||v==='practice';$('page-practice').hidden=v!=='practice';
   tapeEl=v==='practice'?$('pstrip'):strip;
+  document.body.classList.toggle('keyable',v!=='intro');
+  $('sbsub').textContent=v==='listen'?'tap to play again':'tap = dit · hold = dah';
+  $('spacebar').setAttribute('aria-label',v==='listen'?'Spacebar: play the character again':'Spacebar: tap for a dit, hold for a dah');
   for(const m of['send','listen','free'])$('v-'+m).hidden=m!==v;
   if(v==='send')renderSend();
   else if(v==='listen'){heard=null;answered=false;$('ltarget').textContent='?';$('smsg').textContent='Press Play to hear the first character.';$('replay').firstChild.textContent='Play';renderListenGrid();renderChart()}
@@ -372,11 +375,14 @@ key.addEventListener('pointerdown',e=>{e.preventDefault();try{key.setPointerCapt
 key.addEventListener('pointerup',release);
 key.addEventListener('pointercancel',release);
 key.addEventListener('click',e=>e.preventDefault());
-const pkey=$('pkey');
-pkey.addEventListener('pointerdown',e=>{e.preventDefault();try{pkey.setPointerCapture(e.pointerId)}catch(x){}press()});
-pkey.addEventListener('pointerup',release);
-pkey.addEventListener('pointercancel',release);
-pkey.addEventListener('contextmenu',e=>e.preventDefault());
+// On-screen spacebar (shown on touch screens): same as the real spacebar in every mode.
+const sb=$('spacebar');
+sb.addEventListener('pointerdown',e=>{e.preventDefault();try{sb.setPointerCapture(e.pointerId)}catch(x){}if(st.view==='listen'){sb.classList.add('on');listenAction()}else press()});
+const sbUp=()=>{if(st.view==='listen')sb.classList.remove('on');else release()};
+sb.addEventListener('pointerup',sbUp);
+sb.addEventListener('pointercancel',sbUp);
+sb.addEventListener('contextmenu',e=>e.preventDefault());
+sb.addEventListener('click',e=>e.preventDefault());
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
 
