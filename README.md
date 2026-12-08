@@ -2,6 +2,8 @@
 
 Learn Morse code by ear with a telegraph key you play with the spacebar.
 
+### ▶ [Open the app: abhinayv10.github.io/morse-trainer](https://abhinayv10.github.io/morse-trainer/)
+
 - **Introduction**: what Morse code is, what dots (dits) and dashes (dahs) are, how the timing works, and how to use the key.
 - **Send lesson**: key the character shown; new characters unlock in Koch order at 90% accuracy.
 - **Listen drill**: hear a character, type which one it was.
