@@ -18,7 +18,7 @@ window.Amos = (() => {
   const words = t => t.split(' ').filter(Boolean);
   const any = (t, list) => { const w = ' ' + t + ' '; return list.some(x => w.includes(' ' + x + ' ')); };
 
-  const NOT_NAMES = new Set(['MY','NAME','IS','I','AM','IM','THIS','DE','OP','HR','THE','A','IN','FROM','QTH','HI','HELLO','HEY','K','KN','AR','ITS','IT','OK','R','YES','NO','GOOD','FINE','FB','GREAT','TIRED','SAD','BAD','HAPPY','BUSY','NEW','HERE','BACK','WELL','COOL','AMOS','U','UR','AND','ES','TNX','TU','GM','GA','GE','GN','CQ','HRU','LEARNING','SO','VERY','NOT','JUST']);
+  const NOT_NAMES = new Set(['MY','NAME','IS','I','AM','IM','THIS','DE','OP','HR','THE','A','IN','FROM','QTH','HI','HELLO','HEY','K','KN','AR','ITS','IT','OK','R','YES','NO','GOOD','FINE','FB','GREAT','TIRED','SAD','BAD','HAPPY','BUSY','NEW','HERE','BACK','WELL','COOL','AMOS','U','UR','AND','ES','TNX','TU','GM','GA','GE','GN','CQ','HRU','LEARNING','SO','VERY','NOT','JUST','BARNABY','GLOBENAUT','MAP','ATLAS','GEOGRAPHY']);
   const MOOD_GOOD = ['GOOD','FINE','FB','GREAT','OK','WELL','HAPPY','GUD','EXCELLENT','AWESOME','COOL'];
   const MOOD_BAD = ['BAD','TIRED','SAD','SICK','BUSY','STRESSED','BORED','MEH','NOT'];
 
@@ -33,6 +33,13 @@ window.Amos = (() => {
     'I TOLD A DIT JOKE. IT WAS SHORT',
     'WHY IS CW SO CALM? IT NEVER RAISES ITS VOICE',
     'MY CAT KNOWS CW. SHE ONLY SENDS MEOW'
+  ];
+  // Not in the hints: for anyone who asks after his friend next door.
+  const BARNABY = [
+    'BARNABY? MY OLD FRIEND THE GEOGRAPHER. HE KEEPS A MAP ROOM DOWN THE STREET',
+    'BARNABY SENDS ME POSTCARDS FROM ALL OVER. LAST ONE WAS FROM PERU',
+    'EVERY MORNING I SEND BARNABY THE WX. I ALWAYS SAY FINE. I DONT LOOK OUTSIDE HI HI',
+    'BETWEEN U ES ME, I DONT THINK BARNABY CAN READ CW. HE JUST NODS HI HI'
   ];
   const WX = ['WX HR IS RAINY', 'WX HR IS SUNNY ES COLD', 'WX HR IS WINDY', 'WX HR IS FOGGY'];
 
@@ -141,7 +148,9 @@ window.Amos = (() => {
     else if (place) { m.qth = place; parts.push(pick([`${place}, FB. NEVER BEEN THERE`, `AH ${place}. SOUNDS NICE`])); }
 
     if (!parts.length) {
-      if (any(t, ['HRU', 'HW', 'HOW R U', 'HOW ARE U', 'HOW ARE YOU', 'HOW R YOU'])) {
+      if (any(t, ['BARNABY', 'GLOBENAUT', 'MAP', 'MAPS', 'ATLAS', 'GEOGRAPHY', 'GEOGRAPHER', 'GLOBE'])) {
+        parts.push(BARNABY[(m.barn = ((m.barn ?? -1) + 1)) % BARNABY.length]);
+      } else if (any(t, ['HRU', 'HW', 'HOW R U', 'HOW ARE U', 'HOW ARE YOU', 'HOW R YOU'])) {
         parts.push(pick(['FB HR. OLD BONES BUT A STEADY FIST', 'I AM FB, TNX. COFFEE IS HOT'])); m.asked.mood = true;
       } else if (any(t, ['THANKS', 'TNX', 'TU', 'TY', 'THANK'])) {
         parts.push('UR WELCOME' + nm(m));

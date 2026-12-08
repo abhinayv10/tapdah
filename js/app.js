@@ -4,7 +4,7 @@ const M={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..'
 const REV=Object.fromEntries(Object.entries(M).map(([k,v])=>[v,k]));
 const KOCH='KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X'.split('');
 const ORDER=Object.keys(M);
-const VIEWS=['intro','send','listen','free','practice'];
+const VIEWS=['intro','send','listen','free','practice','telegram'];
 const KEY='morse-trainer.v1';
 const $=id=>document.getElementById(id);
 
@@ -307,6 +307,7 @@ const P=(()=>{
   function enter(){
     renderSet();renderReply();renderHints();
     if(!started){$('pstart').hidden=false;who.textContent='Amos is at his desk';$('btext').textContent=st.amos.name?`He remembers you, ${st.amos.name}. Say hello to start.`:'He has a fresh coffee and time to chat. Say hello to start.';setState('listen')}
+    else{$('pstart').hidden=true;who.textContent=ended?'Amos signed off':'Amos is listening';bubble(lastText,-1);setState('listen')}
   }
 
   $('gloss').innerHTML=Object.entries(Amos.GLOSS).map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
@@ -320,7 +321,141 @@ const P=(()=>{
   $('pfast').addEventListener('click',()=>{st.wpm=Math.min(30,st.wpm+2);renderSet();save()});
   $('pshow').addEventListener('change',e=>{st.pshow=e.target.checked;save()});
   $('hints').addEventListener('click',e=>{const b=e.target.closest('button[data-say]');if(b&&!busy)play(b.dataset.say)});
-  return {send,addChar,del,keying,enter};
+  // The telegram page borrows Amos: same character, same face.
+  const face={state:setState,mood,tap:on=>el.classList.toggle('tap',on)};
+  return {send,addChar,del,keying,enter,face};
+})();
+
+/* ---------- today's telegram ---------- */
+// One short message a day from Amos, the same for everyone (js/telegram.js picks it and scores it).
+const T=(()=>{
+  const TG=window.Telegram,SHARE_URL='https://abhinayv10.github.io/tapdah/#telegram';
+  const who=document.querySelector('.bwho');
+  if(!st.tg||typeof st.tg!=='object')st.tg={};
+  if(!st.tg.hist)st.tg.hist={};
+  let g=null,msg=null,bad=new Set(),badT=0,heardIt=false;
+
+  const persist=()=>{if(!g.practice){st.tg.cur=g;save()}};
+  function load(){
+    const n=TG.number();msg=TG.byNumber(n);heardIt=false;
+    const c=st.tg.cur;
+    g=c&&c.n===n&&c.text===msg.text&&Array.isArray(c.got)?c:TG.fresh(msg);
+    persist();
+  }
+  const say=(w,t,ghost)=>{who.textContent=w;$('btext').innerHTML=ghost?`<span class="ghost">${esc(t)}</span>`:esc(t)};
+  function note(){
+    say(g.practice?'Amos, about that one':'Amos, about today’s telegram',msg.note);
+    if(msg.link)$('btext').insertAdjacentHTML('beforeend',` <a class="blink-link" href="${esc(msg.link)}" target="_blank" rel="noopener">Visit Barnaby →</a>`);
+  }
+  const cursor=()=>g.got.findIndex((c,i)=>!g.lock[i]&&!c);
+  const until=()=>{const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(60,Math.round((m-d)/1000)),h=Math.floor(s/3600),mm=Math.floor(s%3600/60);return h?`${h}h ${mm}m`:`${mm}m`};
+  const dateLabel=()=>new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+
+  function render(){
+    const cur=g.done?-1:cursor();
+    $('tgno').textContent=g.practice?'Practice telegram':`No. ${g.n} · ${dateLabel()}`;
+    $('tgcells').innerHTML=[...g.text].map((c,i)=>{
+      if(c===' ')return '<span class="tgsp"></span>';
+      const cls=g.lock[i]?(g.rev[i]?' rev':' ok'):bad.has(i)?' bad':i===cur?' cur':'';
+      return `<span class="tgc${cls}"><b>${esc(g.lock[i]?c:g.got[i])}</b><span class="mk">${g.pat[i]&&!g.done?pat(M[c]):''}</span></span>`;
+    }).join('');
+    $('tgcells').setAttribute('aria-label',g.done?`Decoded: ${g.text}`:`${g.lock.filter((l,i)=>l&&g.text[i]!==' ').length} of ${g.text.replace(/ /g,'').length} letters decoded`);
+    $('tgpts').textContent=g.done?g.score:TG.points(g);
+    $('tgform').classList.toggle('done',g.done);
+    $('tgstamp').hidden=!g.done;
+    $('tgplay').hidden=g.done;$('tgdone').hidden=!g.done;
+    $('tgslow').disabled=g.slow;$('tgslow').classList.toggle('used',g.slow);
+    $('tgslow').firstChild.textContent=g.slow?'Sending slower ':'Send it slower ';
+    $('tgpat').disabled=!g.text.split('').some((c,i)=>!g.lock[i]&&!g.pat[i]);
+    $('tgrev').disabled=cur<0&&!g.lock.some(l=>!l);
+    $('tgstrip').innerHTML=[...g.text].map((c,i)=>c===' '?'<div class="grp sp"></div>':
+      `<div class="grp${g.lock[i]?' ok':''}"><div class="marks">${g.lock[i]||g.pat[i]?pat(M[c]):''}</div><b>${g.lock[i]?esc(c):'·'}</b></div>`).join('');
+    if(g.done){
+      const s=st.tg.hist[TG.number()];
+      $('tgnext').textContent=g.practice?(s?`Practice telegram decoded: ${g.score} points. Today’s scored ${s.score}.`:`Practice telegram decoded: ${g.score} points. Today’s telegram is still waiting.`)
+        :`Telegram #${g.n} decoded with ${TG.hints(g)===1?'1 hint':TG.hints(g)+' hints'}: ${g.score} points. A new one arrives in ${until()}.`;
+    }
+  }
+  function renderStats(){
+    const h=st.tg.hist,ns=Object.keys(h).map(Number).sort((a,b)=>b-a),today=TG.number();
+    let streak=0;for(let n=h[today]?today:today-1;h[n];n--)streak++;
+    const sc=ns.map(n=>h[n].score);
+    const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+    $('tgstats').innerHTML=`<div class="tiles">${tile(ns.length,'decoded')}${tile(streak,'day streak')}${tile(sc.length?Math.max(...sc):'–','best')}${tile(sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):'–','average')}</div>`+
+      (ns.length?`<ul class="tglog">${ns.slice(0,7).map(n=>`<li><span>#${n}</span><span class="g">${esc(h[n].grid)}</span><b>${h[n].score}</b></li>`).join('')}</ul>`:'<p class="note">Decoded telegrams will be listed here.</p>');
+  }
+
+  function listen(){
+    const finish=()=>{P.face.tap(false);P.face.state('listen');heardIt=true;if(g.done)note();else say('Amos is listening','That’s the lot. Type what you heard, then press Check. I’ll send it again as often as you like.')};
+    const ok=play(g.text,{mark:(m,on)=>P.face.tap(on),done:finish,stop:finish},g.slow?Math.max(5,st.wpm-5):st.wpm,g.slow?st.gap+1:st.gap);
+    if(!ok){finish();toast('Sound is blocked in this browser');return}
+    P.face.state('send');say('Amos is sending','Listen closely…',true);
+    $('tglisten').firstChild.textContent='Play it again';
+  }
+  function type(c){if(g.done)return;const i=cursor();if(i<0)return;g.got[i]=c;persist();render()}
+  function back(){if(g.done)return;for(let i=g.text.length-1;i>=0;i--)if(!g.lock[i]&&g.got[i]){g.got[i]='';bad.delete(i);break}persist();render()}
+  function check(){
+    if(g.done)return;
+    if(!g.got.some((c,i)=>c&&!g.lock[i])){toast('Type what you heard first');return}
+    const wrong=TG.check(g);
+    if(g.done)return solved();
+    clearTimeout(badT);bad=new Set(wrong);
+    if(wrong.length){
+      P.face.mood('puzzled');
+      $('tgmsg').textContent=`${wrong.length===1?'One letter':wrong.length+' letters'} not quite right: −${wrong.length*TG.COST.wrong}`;
+      badT=setTimeout(()=>{bad.forEach(i=>{if(!g.lock[i])g.got[i]=''});bad.clear();persist();render()},900);
+    }else{P.face.mood('happy');$('tgmsg').textContent='All right so far. Keep going.'}
+    persist();render();
+  }
+  function solved(){
+    clearTimeout(badT);bad.clear();
+    if(!g.practice)st.tg.hist[g.n]={score:g.score,grid:TG.grid(g)};
+    $('tgmsg').textContent='Decoded.';
+    P.face.mood('happy');note();persist();save();render();renderStats();
+    setTimeout(()=>{if(st.view==='telegram'&&g.done)play(g.text,{mark:(m,on)=>P.face.tap(on),done:()=>P.face.tap(false),stop:()=>P.face.tap(false)},st.wpm,st.gap)},500);
+  }
+  function hint(kind){
+    if(g.done)return;
+    $('tgcells').focus({preventScroll:true}); // so the next Enter checks instead of buying the same hint again
+    if(kind==='slow'){if(g.slow)return;g.slow=true;persist();render();listen();return}
+    const i=g.text.split('').findIndex((c,j)=>!g.lock[j]&&(kind==='rev'||!g.pat[j]));
+    if(i<0)return;
+    if(kind==='pat')g.pat[i]=true;
+    else{g.rev[i]=true;g.lock[i]=true;g.got[i]=g.text[i];if(g.lock.every(Boolean)){g.done=true;g.score=TG.points(g);return solved()}}
+    persist();render();
+  }
+  function practice(){
+    stopPlay();msg=TG.random(TG.byNumber(TG.number()).text);g=TG.fresh(msg,true);bad.clear();
+    $('tgmsg').textContent='Practice: this one doesn’t count.';render();setTimeout(listen,250);
+  }
+  function enter(){
+    if(!g||(!g.practice&&g.n!==TG.number()))load();
+    $('tgslot').appendChild($('scene'));$('pstart').hidden=true;
+    P.face.state('listen');
+    if(g.done)note();
+    else if(heardIt)say('Amos is listening','Type what you heard, then press Check. Press Play to hear it again.');
+    else say('Amos has today’s telegram',g.got.some(Boolean)?'Back for another listen? Press Play and I’ll send it again.':'One came in on the wire this morning. Press Play and I’ll send it to you.');
+    if(!heardIt)$('tglisten').firstChild.textContent='Play the telegram';
+    if(!g.done)$('tgmsg').textContent=g.practice?'Practice: this one doesn’t count.':`${g.text.replace(/ /g,'').length} letters`;
+    render();renderStats();
+  }
+
+  $('tgkeys').innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').map(c=>`<button data-c="${c}" aria-label="Type ${c}">${c}</button>`).join('')+'<button data-c="del" class="wide" aria-label="Delete">⌫</button>';
+  $('tgkeys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.c==='del'?back():type(b.dataset.c)});
+  $('tglisten').addEventListener('click',listen);
+  $('tgagain').addEventListener('click',listen);
+  $('tgcheck').addEventListener('click',check);
+  $('tgslow').addEventListener('click',()=>hint('slow'));
+  $('tgpat').addEventListener('click',()=>hint('pat'));
+  $('tgrev').addEventListener('click',()=>hint('rev'));
+  $('tgpractice').addEventListener('click',practice);
+  $('tgshare').addEventListener('click',async()=>{
+    const today=st.tg.hist[TG.number()]&&st.tg.cur;
+    const src=g.practice?today:g;
+    if(!src||!src.done){toast('Decode today’s telegram to share it');return}
+    try{await navigator.clipboard.writeText(TG.share(src,SHARE_URL));toast('Result copied')}catch(e){toast('Copy was blocked')}
+  });
+  return {enter,listen,type,back,check};
 })();
 
 /* ---------- views ---------- */
@@ -330,17 +465,19 @@ function show(v){
   stopPlay();clearTimeout(gapT);clearTimeout(wordT);cur='';grp=null;
   st.view=v;save();
   for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  $('page-intro').hidden=v!=='intro';$('page-trainer').hidden=v==='intro'||v==='practice';$('page-practice').hidden=v!=='practice';
+  $('page-intro').hidden=v!=='intro';$('page-trainer').hidden=!['send','listen','free'].includes(v);$('page-practice').hidden=v!=='practice';$('page-telegram').hidden=v!=='telegram';
   tapeEl=v==='practice'?$('pstrip'):strip;
   document.body.classList.toggle('keyable',v!=='intro');
-  $('sbsub').textContent=v==='listen'?'tap to play again':'tap = dit · hold = dah';
-  $('spacebar').setAttribute('aria-label',v==='listen'?'Spacebar: play the character again':'Spacebar: tap for a dit, hold for a dah');
+  const replay=v==='listen'||v==='telegram';
+  $('sbsub').textContent=replay?'tap to play again':'tap = dit · hold = dah';
+  $('spacebar').setAttribute('aria-label',v==='telegram'?'Spacebar: play the telegram again':v==='listen'?'Spacebar: play the character again':'Spacebar: tap for a dit, hold for a dah');
   for(const m of['send','listen','free'])$('v-'+m).hidden=m!==v;
   if(v==='send')renderSend();
   else if(v==='listen'){heard=null;answered=false;$('ltarget').textContent='?';$('smsg').textContent='Press Play to hear the first character.';$('replay').firstChild.textContent='Play';renderListenGrid();renderChart()}
   else if(v==='free'){renderFree();renderChart()}
-  else if(v==='practice')P.enter();
-  document.title=v==='intro'?'Tapdah · Learn Morse code with a telegraph key':{send:'Send lesson',listen:'Listen drill',free:'Free key',practice:'Practice with Amos'}[v]+' · Tapdah';
+  else if(v==='practice'){$('pslot').appendChild($('scene'));P.enter()}
+  else if(v==='telegram')T.enter();
+  document.title=v==='intro'?'Tapdah · Learn Morse code with a telegraph key':{send:'Send lesson',listen:'Listen drill',free:'Free key',practice:'Practice with Amos',telegram:'Today’s telegram'}[v]+' · Tapdah';
 }
 window.addEventListener('hashchange',()=>{show(location.hash.slice(1));window.scrollTo(0,0)});
 
@@ -360,7 +497,14 @@ const onControl=e=>!!(e.target&&e.target.closest&&e.target.closest('button,a'));
 const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!['range','checkbox'].includes(e.target.type);
 document.addEventListener('keydown',e=>{
   if(typing(e)||st.view==='intro'||e.ctrlKey||e.metaKey||e.altKey)return;
-  if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st.view==='listen')listenAction();else press();return}
+  if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st.view==='listen')listenAction();else if(st.view==='telegram')T.listen();else press();return}
+  if(st.view==='telegram'){
+    // Enter means Check, even right after clicking Play or a letter; hint buttons and links keep their own Enter.
+    if(e.key==='Enter'&&!e.target.closest('a,.tghints button,#tgdone button')){e.preventDefault();T.check();return}
+    if(e.key==='Backspace'){e.preventDefault();T.back();return}
+    if(e.key.length===1&&/^[a-z0-9]$/i.test(e.key)){e.preventDefault();T.type(e.key.toUpperCase())}
+    return;
+  }
   if(st.view==='practice'){
     if(e.key==='Enter'&&!onControl(e)){e.preventDefault();P.send();return}
     if(e.key==='Backspace'){e.preventDefault();P.del();return}
@@ -369,7 +513,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!onControl(e)){e.preventDefault();if(st.view==='send')play(target);else if(st.view==='listen')listenAction();return}
   if(st.view==='listen'&&e.key.length===1){const c=e.key.toUpperCase();if(M[c]){e.preventDefault();answer(c)}}
 });
-document.addEventListener('keyup',e=>{if(e.code==='Space'&&st.view!=='intro'){e.preventDefault();release()}});
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&st.view!=='intro'&&!typing(e)){e.preventDefault();release()}});
 const key=$('key');
 key.addEventListener('pointerdown',e=>{e.preventDefault();try{key.setPointerCapture(e.pointerId)}catch(x){}press()});
 key.addEventListener('pointerup',release);
@@ -377,8 +521,8 @@ key.addEventListener('pointercancel',release);
 key.addEventListener('click',e=>e.preventDefault());
 // On-screen spacebar (shown on touch screens): same as the real spacebar in every mode.
 const sb=$('spacebar');
-sb.addEventListener('pointerdown',e=>{e.preventDefault();try{sb.setPointerCapture(e.pointerId)}catch(x){}if(st.view==='listen'){sb.classList.add('on');listenAction()}else press()});
-const sbUp=()=>{if(st.view==='listen')sb.classList.remove('on');else release()};
+sb.addEventListener('pointerdown',e=>{e.preventDefault();try{sb.setPointerCapture(e.pointerId)}catch(x){}if(st.view==='listen'){sb.classList.add('on');listenAction()}else if(st.view==='telegram'){sb.classList.add('on');T.listen()}else press()});
+const sbUp=()=>{if(st.view==='listen'||st.view==='telegram')sb.classList.remove('on');else release()};
 sb.addEventListener('pointerup',sbUp);
 sb.addEventListener('pointercancel',sbUp);
 sb.addEventListener('contextmenu',e=>e.preventDefault());
