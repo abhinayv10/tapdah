@@ -87,7 +87,7 @@ function play(text,cb={},wpm,sp){
 function tapeGroups(text){return [...text].map(c=>c===' '?'<div class="grp sp"></div>':`<div class="grp"><div class="marks">${pat(M[c])}</div><b>${esc(c)}</b></div>`).join('')}
 function lightMarks(root){const marks=[...root.querySelectorAll('i')];return (m,on)=>{if(marks[m])marks[m].classList.toggle('lit',on)}}
 $('heroTape').innerHTML=tapeGroups('HELLO');
-$('heroPlay').addEventListener('click',()=>{const root=$('heroTape');root.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));play('HELLO',{mark:lightMarks(root)},12)});
+$('heroPlay').addEventListener('click',()=>I.hello());
 for(const b of document.querySelectorAll('[data-say]'))b.addEventListener('click',()=>play(b.dataset.say,{},12));
 
 const COMBO=['A','N','S','O'];
@@ -597,6 +597,34 @@ const T=(()=>{
   return {enter,listen,type,back,check};
 })();
 
+/* ---------- Dottie on the introduction ---------- */
+// The same Dottie as Practice and the telegram: she greets you and keys HELLO when you ask to hear it.
+const I=(()=>{
+  const who=document.querySelector('.bwho');
+  let busy=false;
+  const say=(w,t)=>{who.textContent=w;$('btext').textContent=t};
+  const here=()=>st.view==='intro';
+  function enter(){
+    $('islot').appendChild($('scene'));$('pstart').hidden=true;P.face.state('listen');
+    if(!busy)say('Dottie',st.dottie.name?`Welcome back, ${st.dottie.name}! Press Hear “HELLO” and I’ll send it on my key.`:'Hello, hon. I’m Dottie. I sent Morse on the railroad for forty years. Press Hear “HELLO” and I’ll send it on my key.');
+  }
+  function hello(){
+    const root=$('heroTape'),text='HELLO',light=lightMarks(root);
+    root.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));
+    const owner=[];[...text].forEach((c,i)=>{for(const _ of M[c])owner.push(i)}); // which letter each mark belongs to
+    const finish=()=>{
+      busy=false;P.face.tap(false);if(!here())return;
+      P.face.state('listen');P.face.mood('happy');
+      say('Dottie','That’s HELLO: five letters, all dits and dahs. Ready for your first lesson? We start with K and M.');
+    };
+    busy=true;
+    if(here()){P.face.state('send');say('Dottie is sending','')}
+    const ok=play(text,{mark:(m,on)=>{light(m,on);P.face.tap(on);if(on&&here())$('btext').textContent=text.slice(0,owner[m]+1)},done:finish,stop:finish},12);
+    if(!ok)finish();
+  }
+  return {enter,hello};
+})();
+
 /* ---------- views ---------- */
 function show(v){
   if(!VIEWS.includes(v))v='intro';
@@ -616,6 +644,7 @@ function show(v){
   else if(v==='free'){renderFree();renderChart()}
   else if(v==='practice'){$('pslot').appendChild($('scene'));P.enter()}
   else if(v==='telegram')T.enter();
+  else if(v==='intro')I.enter();
   document.title=v==='intro'?'Tapdah · Learn Morse code with a telegraph key':{send:'Send lesson',listen:'Listen drill',free:'Free key',practice:'Practice with Dottie',telegram:'Today’s telegram'}[v]+' · Tapdah';
 }
 window.addEventListener('hashchange',()=>{show(location.hash.slice(1));window.scrollTo(0,0)});
