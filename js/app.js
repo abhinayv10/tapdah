@@ -277,7 +277,9 @@ const P=(()=>{
     },st.wpm,st.gap);
     if(!ok)finish();
   }
-  function fresh(){mem=Object.assign({},st.amos);ended=false;started=true;$('pstart').hidden=true;log.innerHTML='';return Amos.start(mem)}
+  // What Amos remembers about you between visits (Amos.KEEP lists it).
+  const keep=()=>{st.amos=Object.fromEntries(Amos.KEEP.filter(k=>mem[k]!=null).map(k=>[k,mem[k]]));save()};
+  function fresh(){mem=Object.assign({},st.amos);ended=false;started=true;$('pstart').hidden=true;log.innerHTML='';const t=Amos.start(mem);keep();return t}
   function begin(){stopPlay();reply='';renderReply();tapeEl.innerHTML='';grp=null;const text=fresh();setTimeout(()=>say(text),200)}
 
   function send(){
@@ -289,7 +291,7 @@ const P=(()=>{
     stopPlay();
     addMsg('me',text.replace(/\*/g,'?'));reply='';renderReply();wordGap();grp=null;
     const r=Amos.reply(text,mem);
-    st.amos={name:mem.name,qth:mem.qth};save();
+    keep();
     if(!r)return;
     busy=true;renderHints();setState('think');who.textContent='Amos is thinking';
     setTimeout(()=>{
@@ -333,7 +335,7 @@ const P=(()=>{
   $('pdel').addEventListener('click',del);
   $('pagn').addEventListener('click',()=>{if(lastText&&!busy)say(lastText)});
   $('pnew').addEventListener('click',()=>{begin();window.scrollTo({top:0,behavior:'smooth'})});
-  $('pforget').addEventListener('click',()=>{st.amos={};if(mem){delete mem.name;delete mem.qth}save();toast('Amos has forgotten your name')});
+  $('pforget').addEventListener('click',()=>{st.amos={};if(mem)for(const k of Amos.KEEP)delete mem[k];save();toast('Amos has forgotten you')});
   $('pslow').addEventListener('click',()=>{st.wpm=Math.max(5,st.wpm-2);renderSet();save()});
   $('pfast').addEventListener('click',()=>{st.wpm=Math.min(30,st.wpm+2);renderSet();save()});
   $('pshow').addEventListener('change',e=>{st.pshow=e.target.checked;save()});
