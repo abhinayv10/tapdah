@@ -18,7 +18,7 @@ window.Amos = (() => {
   const words = t => t.split(' ').filter(Boolean);
   const any = (t, list) => { const w = ' ' + t + ' '; return list.some(x => w.includes(' ' + x + ' ')); };
 
-  const NOT_NAMES = new Set(['MY','NAME','IS','I','AM','IM','THIS','DE','OP','HR','THE','A','IN','FROM','QTH','HI','HELLO','HEY','K','KN','AR','ITS','IT','OK','R','YES','NO','GOOD','FINE','FB','GREAT','TIRED','SAD','BAD','HAPPY','BUSY','NEW','HERE','BACK','WELL','COOL','AMOS','U','UR','AND','ES','TNX','TU','GM','GA','GE','GN','CQ','HRU','LEARNING','SO','VERY','NOT','JUST','BARNABY','GLOBENAUT','MAP','ATLAS','GEOGRAPHY']);
+  const NOT_NAMES = new Set(['MY','NAME','IS','I','AM','IM','THIS','DE','OP','HR','THE','A','IN','FROM','QTH','HI','HELLO','HEY','K','KN','AR','ITS','IT','OK','R','YES','NO','GOOD','FINE','FB','GREAT','TIRED','SAD','BAD','HAPPY','BUSY','NEW','HERE','BACK','WELL','COOL','AMOS','U','UR','AND','ES','TNX','TU','GM','GA','GE','GN','CQ','HRU','LEARNING','SO','VERY','NOT','JUST']);
   const MOOD_GOOD = ['GOOD','FINE','FB','GREAT','OK','WELL','HAPPY','GUD','EXCELLENT','AWESOME','COOL'];
   const MOOD_BAD = ['BAD','TIRED','SAD','SICK','BUSY','STRESSED','BORED','MEH','NOT'];
 
@@ -41,6 +41,7 @@ window.Amos = (() => {
     'EVERY MORNING I SEND BARNABY THE WX. I ALWAYS SAY FINE. I DONT LOOK OUTSIDE HI HI',
     'BETWEEN U ES ME, I DONT THINK BARNABY CAN READ CW. HE JUST NODS HI HI'
   ];
+  const EGG_WORDS = ['BARNABY', 'GLOBENAUT', 'MAP', 'MAPS', 'ATLAS', 'GEOGRAPHY', 'GEOGRAPHER', 'GLOBE', 'LLAMA', 'LLAMAS', 'PERU', 'COFFEE', 'CUPPA'];
   const WX = ['WX HR IS RAINY', 'WX HR IS SUNNY ES COLD', 'WX HR IS WINDY', 'WX HR IS FOGGY'];
 
   // Questions he works through to keep the chat going. Each needs a way to tell it is answered.
@@ -110,11 +111,14 @@ window.Amos = (() => {
   }
 
   // m is the conversation memory; it is updated in place.
+  // 27 April: Samuel Morse's birthday (1791). Amos never forgets it.
+  const special = () => { const d = new Date(); return d.getMonth() === 3 && d.getDate() === 27 ? ' TODAY IS SAMUEL MORSE BDAY.' : ''; };
+
   function start(m) {
     m.asked = {}; m.lastQ = null; m.offered = false; m.turns = 0; m.wx = m.wx || pick(WX);
-    if (m.name) { m.asked.name = true; m.lastQ = 'mood'; m.asked.mood = true; return `${greeting()} ${m.name}, GUD TO HEAR U AGN. HRU? K`; }
+    if (m.name) { m.asked.name = true; m.lastQ = 'mood'; m.asked.mood = true; return `${greeting()} ${m.name}, GUD TO HEAR U AGN.${special()} HRU? K`; }
     m.asked.name = true; m.lastQ = 'name';
-    return `${greeting()}. I AM AMOS. UR NAME? K`;
+    return `${greeting()}. I AM AMOS.${special()} UR NAME? K`;
   }
 
   function reply(raw, m) {
@@ -142,14 +146,20 @@ window.Amos = (() => {
 
     // Things he picks up from the message
     const isGreeting = any(t, ['HI', 'HELLO', 'HEY', 'GM', 'GA', 'GE', 'HOWDY', 'CQ', 'YO', 'HIYA']);
-    const name = nameFrom(t, q === 'name');
-    const place = name ? null : placeFrom(t, q === 'qth');
+    // Easter-egg words win over reading a name or a town out of the message.
+    const egg = any(t, EGG_WORDS);
+    const name = egg ? null : nameFrom(t, q === 'name');
+    const place = name || egg ? null : placeFrom(t, q === 'qth');
     if (name && name !== m.name) { m.name = name; parts.push(pick([`NICE TO MEET U ${name}`, `HELLO ${name}, FB NAME`])); }
     else if (place) { m.qth = place; parts.push(pick([`${place}, FB. NEVER BEEN THERE`, `AH ${place}. SOUNDS NICE`])); }
 
     if (!parts.length) {
-      if (any(t, ['BARNABY', 'GLOBENAUT', 'MAP', 'MAPS', 'ATLAS', 'GEOGRAPHY', 'GEOGRAPHER', 'GLOBE'])) {
+      if (any(t, EGG_WORDS.slice(0, 8))) {
         parts.push(BARNABY[(m.barn = ((m.barn ?? -1) + 1)) % BARNABY.length]);
+      } else if (any(t, ['LLAMA', 'LLAMAS', 'PERU'])) {
+        parts.push('BARNABY SAYS THE LLAMAS IN PERU WERE RUDE. I SAY HE WAS RUDE FIRST HI HI');
+      } else if (any(t, ['COFFEE', 'CUPPA'])) {
+        parts.push('COFFEE IS ALWAYS HOT HR. I HAVE NOT LET IT GO COLD IN 40 YRS');
       } else if (any(t, ['HRU', 'HW', 'HOW R U', 'HOW ARE U', 'HOW ARE YOU', 'HOW R YOU'])) {
         parts.push(pick(['FB HR. OLD BONES BUT A STEADY FIST', 'I AM FB, TNX. COFFEE IS HOT'])); m.asked.mood = true;
       } else if (any(t, ['THANKS', 'TNX', 'TU', 'TY', 'THANK'])) {

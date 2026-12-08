@@ -76,7 +76,10 @@ window.Telegram = (() => {
     for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
     return (orders[r] = o);
   }
+  const FIRST = ['WHAT HATH GOD WROUGHT', 'The first message on Morse\'s line from Washington to Baltimore, sent on this day in 1844. A young woman called Annie Ellsworth picked the words.'];
   function byNumber(n) {
+    const day = new Date(Date.UTC(2026, 11, 1) + (n - 1) * 864e5);
+    if (day.getUTCMonth() === 4 && day.getUTCDate() === 24) return { n, text: FIRST[0], note: FIRST[1], link: null };
     const i = n - 1, L = MSGS.length, r = Math.floor(i / L);
     const m = MSGS[order(Math.max(0, r))[((i % L) + L) % L]];
     return { n, text: m[0], note: m[1], link: m[2] || null };

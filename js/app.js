@@ -132,6 +132,8 @@ function endLetter(){
   else if(st.view==='practice'){closeGroup(ch,ch=='?'?'x':'');P.addChar(REV[sent]?ch:'*');wordT=setTimeout(()=>{P.addChar(' ');wordGap()},unit()*4*st.gap)}
   else if(st.view==='free'){
     closeGroup(ch,ch=='?'?'x':'');freeText+=ch;renderFree();
+    const said={SOS:'Amos heard that. He says hang in there.','73':'73 to you too, from Amos.',BARNABY:'Barnaby says “quite right”. He didn’t read it.',AMOS:'Amos looks up from his coffee.'}[freeText.split(' ').pop()];
+    if(said)toast(said);
     wordT=setTimeout(()=>{freeText+=' ';wordGap();renderFree()},unit()*4*st.gap);
   }else closeGroup(ch,ch=='?'?'x':'');
 }
@@ -309,6 +311,21 @@ const P=(()=>{
     if(!started){$('pstart').hidden=false;who.textContent='Amos is at his desk';$('btext').textContent=st.amos.name?`He remembers you, ${st.amos.name}. Say hello to start.`:'He has a fresh coffee and time to chat. Say hello to start.';setState('listen')}
     else{$('pstart').hidden=true;who.textContent=ended?'Amos signed off':'Amos is listening';bubble(lastText,-1);setState('listen')}
   }
+
+  // Easter egg: click Amos when he isn't busy.
+  const TALES=[
+    'Amos taps the DEPOT sign. Same sign since 1956, on the same nail.',
+    'He blows on his coffee. It has been too hot to drink for forty years.',
+    'Amos straightens his eyeshade. “Keeps the lamp out of my eyes. And green is my colour.”',
+    'A postcard from Barnaby is tucked behind the clock. It says “Wish you were here.” Amos never did find out where “here” was.',
+    'He checks the wall clock against his pocket watch. Both agree the 6:15 is late.',
+    'Amos leans in. “Barnaby thinks I don’t know about the nodding. I know about the nodding.”'
+  ];
+  el.addEventListener('click',()=>{
+    if(busy||playing)return;
+    const n=(st.amosTale||0)%TALES.length;st.amosTale=n+1;save();
+    who.textContent='Amos';$('btext').textContent=TALES[n];mood('happy');
+  });
 
   $('gloss').innerHTML=Object.entries(Amos.GLOSS).map(([k,v])=>`<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
   $('pstart').addEventListener('click',begin);
