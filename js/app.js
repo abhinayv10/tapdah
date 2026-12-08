@@ -15,7 +15,7 @@ if(st.amos){if(!st.dottie)st.dottie=st.amos;delete st.amos}
 if(st.amosTale!=null){if(st.dottieTale==null)st.dottieTale=st.amosTale;delete st.amosTale}
 const firstVisit=!st.view;
 
-let target='K',heard=null,answered=false,freeText='',down=false,t0=0,cur='',gapT=0,wordT=0,live=null,raf=0,playing=false,ac=null,osc=null,gn=null,timers=[];
+let target='K',wi=0,wmiss=false,lbuf='',heard=null,answered=false,freeText='',down=false,t0=0,cur='',gapT=0,wordT=0,live=null,raf=0,playing=false,ac=null,osc=null,gn=null,timers=[];
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const unit=()=>1200/st.wpm;
@@ -23,7 +23,9 @@ const pat=p=>p.split('').map(c=>`<i class="${c=='.'?'d':'h'}"></i>`).join('');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const lessonSet=()=>KOCH.slice(0,st.level);
 const acc=c=>{const s=st.stats[c];return s&&s.n?s.ok/s.n:null};
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+// After all 41 characters the send lesson and listen drill move on to whole words, in speed rounds.
+const words=()=>st.stage==='words';
+function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),ms)}
 
 /* ---------- timing ---------- */
 // Text -> one entry per unit of time (1 = tone, 0 = silence), plus labelled segments for diagrams.
@@ -142,58 +144,165 @@ function endLetter(){
 }
 
 /* ---------- send lesson ---------- */
-function record(c,ok){const s=st.stats[c]||(st.stats[c]={ok:0,n:0});s.n++;if(ok)s.ok++;st.recent.push(ok);if(st.recent.length>20)st.recent.shift()}
-function pick(avoid){
+const stat=(c,ok)=>{const s=st.stats[c]||(st.stats[c]={ok:0,n:0});s.n++;if(ok)s.ok++};
+const tried=ok=>{st.recent.push(ok);if(st.recent.length>20)st.recent.shift()};
+function record(c,ok){stat(c,ok);tried(ok)}
+function pickChar(avoid){
   const pool=lessonSet();if(pool.length<2)return pool[0];
   const w=pool.map((c,i)=>{const a=acc(c);return c===avoid?0:(a==null?3:1+3*(1-a))+(i===pool.length-1?1.5:0)});
   let r=Math.random()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0&&w[i])return pool[i]}
   return pool.find(c=>c!==avoid);
 }
+// Common words (plus a few that Dottie uses), only letters. Round 1 sticks to short ones; each round allows one more letter.
+const WORDS=('AN AS AT BE BY DO GO HE HI IF IN IS IT ME MY NO OF OK ON OR SO TO UP US WE '+
+  'ALL AND ANY ARE ASK BIG BOX BUT CAN CAT CQ DAY DE DOG EAT END ES FAR FB FEW FOR FUN GET GOT HAS HAT HER HIM HIS HOT HOW JOB KEY LET LOT MAN MAP MAY NEW NOT NOW OLD ONE OUR OUT OWN PUT RED RIG RUN SAY SEA SEE SET SHE SKY SUN TEA TEN THE TNX TOO TOP TRY TWO USE WAY WHO WHY WX YES YET YOU '+
+  'ALSO BACK BEST BOOK CALL CAME COLD COME DOOR DOWN EACH EVEN FAST FIND FISH FIVE FOUR FROM GAVE GIVE GOOD HAND HAVE HEAR HELP HERE HOME HOPE JUST KEEP KIND KNOW LAMP LAST LATE LIKE LINE LONG LOOK MADE MAKE MANY MORE MOST MUCH NAME NEAR NEXT NICE NOTE ONLY OPEN OVER PART PLAY RAIN READ REST ROAD SAID SAME SEND SHIP SLOW SOON STOP SUCH SURE TAKE TALK TELL THAN THAT THEM THEN THEY THIS TIME TOWN TREE VERY WAIT WALK WANT WARM WELL WENT WERE WHAT WHEN WIND WIRE WITH WORD WORK YEAR YOUR ZERO '+
+  'ABOUT AFTER AGAIN ALONG BEGIN BLACK BREAD CLOCK COULD EARLY EVERY FIRST FOUND GREAT GREEN HAPPY HEARD HOUSE LARGE LATER LEARN LIGHT MIGHT MONEY MUSIC NEVER NIGHT OFTEN ORDER OTHER PAPER PLACE PLANT QUICK QUIET RADIO RIGHT RIVER ROUND SMALL SOUND SPELL STAND START STILL STORY TABLE THEIR THERE THESE THING THINK THREE TODAY TRAIN UNDER UNTIL WATCH WATER WHERE WHICH WHILE WHITE WORLD WOULD WRITE YOUNG '+
+  'ALWAYS ANSWER BEFORE CALLED CHANGE COFFEE FRIEND LETTER LISTEN MOTHER NUMBER PEOPLE SIGNAL SUMMER STATION').split(' ');
+const lastWords=[];
+function pickWord(){
+  const cap=Math.min(7,(st.round||1)+2),pool=WORDS.filter(x=>x.length<=cap&&!lastWords.includes(x));
+  // Words with your weaker letters come up more often.
+  const w=pool.map(x=>1+3*Math.max(...[...x].map(c=>{const a=acc(c);return a==null?0:1-a})));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
+  for(;i<pool.length-1;i++){r-=w[i];if(r<=0)break}
+  lastWords.push(pool[i]);if(lastWords.length>10)lastWords.shift();
+  return pool[i];
+}
+const pick=avoid=>words()?pickWord():pickChar(avoid);
+function nextTarget(){target=pick(target);wi=0;wmiss=false}
+const curChar=()=>words()?target[wi]:target;
+const hearTarget=()=>words()?play(target,{},st.wpm,st.gap):play(target);
 function flash(cls){const p=$('prompt');p.classList.remove('ok','bad');void p.offsetWidth;p.classList.add(cls);clearTimeout(flash.t);flash.t=setTimeout(()=>p.classList.remove(cls),700)}
-const spoken=p=>p.replace(/\./g,'·').replace(/-/g,'–');
+// Dots and dashes spelled out with spaces between, so two dashes never run together into one long line.
+const spoken=p=>[...p].map(s=>s=='.'?'·':'–').join(' ');
+const sentAs=(ch,sent)=>`You sent <b>${esc(spoken(sent))}</b>${ch!='?'?', which is <b>'+esc(ch)+'</b>':', which is not a character'}`;
 function judge(ch,sent){
+  if(words())return judgeWord(ch,sent);
   const ok=ch===target;closeGroup(ch,ok?'ok':'x');record(target,ok);flash(ok?'ok':'bad');
-  if(ok){$('lmsg').textContent='Correct.';levelCheck();setTimeout(()=>{if(st.view==='send'){target=pick(target);renderSend()}},550)}
-  else{$('lmsg').innerHTML=`You sent <b>${esc(spoken(sent))}</b>${ch!='?'?', which is <b>'+esc(ch)+'</b>':', which is not a character'}. Listen and try again.`;setTimeout(()=>play(target),300)}
+  if(ok){$('lmsg').textContent='Correct.';const moved=levelCheck();setTimeout(()=>{if(st.view==='send'){if(!moved)nextTarget();renderSend()}},moved?600:550)}
+  else{$('lmsg').innerHTML=sentAs(ch,sent)+'. Listen and try again.';setTimeout(()=>play(target),300)}
   save();renderChart();renderLesson();
 }
+// Words are sent one letter at a time; a slip is pointed out and you carry on from the same letter.
+function judgeWord(ch,sent){
+  const want=target[wi],ok=ch===want;
+  closeGroup(ch,ok?'ok':'x');stat(want,ok);
+  if(!ok){wmiss=true;flash('bad');$('lmsg').innerHTML=`${sentAs(ch,sent)}. The next letter is <b>${esc(want)}</b>.`;setTimeout(()=>play(want),300)}
+  else if(++wi<target.length)$('lmsg').textContent='Good. Keep going.';
+  else{
+    tried(!wmiss);flash(wmiss?'bad':'ok');wordGap();
+    $('lmsg').textContent=wmiss?`${target} sent, with a slip. Next word.`:'Correct.';
+    const moved=levelCheck();
+    setTimeout(()=>{if(st.view==='send'){if(!moved)nextTarget();renderSend()}},moved?900:700);
+  }
+  save();renderSend();
+}
+// 90% over 15 or more tries moves you on: a new character, then words, then a faster round.
 function levelCheck(){
   const r=st.recent,ok=r.filter(Boolean).length;
-  if(st.auto&&r.length>=15&&ok/r.length>=.9&&st.level<KOCH.length){
-    st.level++;st.recent=[];target=KOCH[st.level-1];toast('New character unlocked: '+target);
-    if(st.view==='send')setTimeout(renderSend,600);
+  if(!st.auto||r.length<15||ok/r.length<.9)return false;
+  if(words())speedUp();
+  else if(st.level<KOCH.length){st.level++;st.recent=[];target=KOCH[st.level-1];toast('New character unlocked: '+target)}
+  else startWords(true);
+  return true;
+}
+function startWords(cheer){
+  st.stage='words';st.round=1;st.recent=[];lastWords.length=0;nextTarget();
+  if(cheer){
+    toast('Every character learned! Dottie says FB. Now for whole words.',4500);
+    $('lmsg').textContent=$('smsg').textContent='All 41 characters learned. From here on it’s whole words.';
   }
+  renderSet();
+}
+function speedUp(){
+  st.recent=[];st.round++;
+  const longer=st.round<=5?' and longer words':'';
+  let t;
+  if(st.gap>1){st.gap=Math.max(1,st.gap-.25);t=`Round ${st.round}: shorter pauses (${st.gap}×)${longer}`}
+  else if(st.wpm<30){st.wpm=Math.min(30,st.wpm+2);t=`Round ${st.round}: faster, ${st.wpm} wpm${longer}`}
+  else t=`Round ${st.round}: top speed${longer}. Dottie is impressed.`;
+  renderSet();toast(t,3500);
 }
 function renderSend(){
-  $('target').textContent=target;$('tpat').innerHTML=pat(M[target]);$('tpat').classList.toggle('hide',!st.hint);
+  const w=words();
+  document.querySelector('#v-send .lbl').textContent=w?'Send this word':'Send this character';
+  $('target').classList.toggle('word',w);$('tpat').classList.toggle('w',w);
+  if(w){
+    $('target').innerHTML=[...target].map((c,i)=>`<span class="${i<wi?'done':i===wi?'now':''}">${esc(c)}</span>`).join('');
+    $('target').setAttribute('aria-label',`${target}, letter ${wi+1} of ${target.length}`);
+    $('tpat').innerHTML=[...target].map((c,i)=>`<span class="wp${i<wi?' done':''}">${pat(M[c])}</span>`).join('');
+  }else{$('target').textContent=target;$('target').removeAttribute('aria-label');$('tpat').innerHTML=pat(M[target])}
+  $('tpat').classList.toggle('hide',!st.hint);
   $('hintb').textContent=st.hint?'Hide pattern':'Show pattern';$('hintb').setAttribute('aria-pressed',String(st.hint));
   renderLesson();renderChart();
 }
 function renderLesson(){
   const r=st.recent,ok=r.filter(Boolean).length,pct=r.length?Math.round(ok/r.length*100):0;
   const fill=st.auto?Math.min(100,Math.round(pct/.9*Math.min(1,r.length/15))):pct;
-  $('lesson').innerHTML=`Lesson ${st.level} of ${KOCH.length}: <b>${esc(lessonSet().join(' '))}</b><br>Last ${r.length} tries: ${pct}% right${st.auto&&st.level<KOCH.length?'. The next character unlocks at 90% over 15 or more tries.':''}<div class="meter"><span style="width:${fill}%"></span></div>${st.level<KOCH.length?`<span class="why">${st.level===2?'Why K and M first? They sound nothing alike':'Why not A to Z? Each new letter is picked to sound different from the ones you know'}, so your ear learns each one as a sound instead of counting dots and dashes. More letters join as you improve.</span>`:''}`;
+  const meter=`<div class="meter"><span style="width:${fill}%"></span></div>`;
+  if(words()){
+    $('lesson').innerHTML=`Words, round ${st.round}: <b>${st.wpm} wpm, pauses ${st.gap}×</b><br>Last ${r.length} words: ${pct}% right${st.auto?'. The next round starts at 90% over 15 or more words.':''}${meter}<span class="why">Each round shortens the pauses or adds speed, and brings longer words. For real messages, <a href="#practice">chat with Dottie</a> or decode <a href="#telegram">today’s telegram</a>.</span>`;
+    return;
+  }
+  const next=!st.auto?'':st.level<KOCH.length?'. The next character unlocks at 90% over 15 or more tries.':'. Reach 90% over 15 or more tries and words unlock.';
+  $('lesson').innerHTML=`Lesson ${st.level} of ${KOCH.length}: <b>${esc(lessonSet().join(' '))}</b><br>Last ${r.length} tries: ${pct}% right${next}${meter}${st.level<KOCH.length?`<span class="why">${st.level===2?'Why K and M first? They sound nothing alike':'Why not A to Z? Each new letter is picked to sound different from the ones you know'}, so your ear learns each one as a sound instead of counting dots and dashes. More letters join as you improve.</span>`:''}`;
 }
 
 /* ---------- listen drill ---------- */
-function nextListen(){
-  heard=pick(heard);answered=false;$('ltarget').textContent='?';
-  $('smsg').textContent='Press the character on your keyboard, or tap it below.';
-  $('replay').firstChild.textContent='Play again';
-  setTimeout(()=>play(heard),150);
+const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+function resetListen(){
+  heard=null;answered=false;lbuf='';
+  const w=words();
+  document.querySelector('#v-listen .lbl').textContent=w?'Which word did you hear?':'Which character did you hear?';
+  $('ltarget').textContent='?';$('ltarget').classList.toggle('word',w);
+  $('smsg').textContent=w?'Press Play to hear the first word.':'Press Play to hear the first character.';
+  $('replay').firstChild.textContent='Play';
+  renderListenGrid();renderChart();
 }
-function renderListenGrid(){$('lgrid').innerHTML=lessonSet().map(c=>`<button data-c="${esc(c)}" aria-label="Answer ${esc(c)}">${esc(c)}</button>`).join('')}
+const playHeard=()=>words()?play(heard,{},st.wpm,st.gap):play(heard);
+function renderSlots(){$('ltarget').innerHTML=[...heard].map((c,i)=>lbuf[i]?esc(lbuf[i]):'<span class="slot">&nbsp;</span>').join('')}
+function nextListen(){
+  const w=words();
+  if(w&&!$('ltarget').classList.contains('word')||!w&&$('ltarget').classList.contains('word'))resetListen();
+  heard=pick(heard);answered=false;lbuf='';
+  if(w)renderSlots();else $('ltarget').textContent='?';
+  $('smsg').textContent=w?`Type the ${heard.length}-letter word on your keyboard, or tap the letters below.`:'Press the character on your keyboard, or tap it below.';
+  $('replay').firstChild.textContent='Play again';
+  setTimeout(playHeard,150);
+}
+function renderListenGrid(){
+  $('lgrid').innerHTML=words()?ABC.map(c=>`<button data-c="${c}" aria-label="Type ${c}">${c}</button>`).join('')+'<button data-c="del" class="wide" aria-label="Delete">⌫</button>'
+    :lessonSet().map(c=>`<button data-c="${esc(c)}" aria-label="Answer ${esc(c)}">${esc(c)}</button>`).join('');
+}
 function answer(c){
-  if(!heard||answered)return;answered=true;
+  if(!heard||answered)return;
+  if(words())return typeWord(c);
+  answered=true;
   const ok=c===heard;record(heard,ok);flash(ok?'ok':'bad');$('ltarget').textContent=heard;
   printChar(heard,ok?'ok':'x');
   $('smsg').innerHTML=ok?'Correct.':`It was <b>${esc(heard)}</b> (${esc(spoken(M[heard]))}). You chose <b>${esc(c)}</b>.`;
-  if(ok)levelCheck();
+  const moved=ok&&levelCheck();
   save();renderChart();renderListenGrid();
-  setTimeout(()=>{if(st.view==='listen')nextListen()},ok?900:2000);
+  setTimeout(()=>{if(st.view==='listen')nextListen()},moved?2600:ok?900:2000);
 }
-function listenAction(){if(!heard||answered)nextListen();else play(heard)}
+function typeWord(c){
+  if(c==='del'){lbuf=lbuf.slice(0,-1);return renderSlots()}
+  if(!ABC.includes(c))return;
+  lbuf+=c;renderSlots();
+  if(lbuf.length<heard.length)return;
+  answered=true;
+  const ok=lbuf===heard;
+  [...heard].forEach((h,i)=>{stat(h,lbuf[i]===h);printChar(h,lbuf[i]===h?'ok':'x')});wordGap();
+  tried(ok);flash(ok?'ok':'bad');
+  $('ltarget').innerHTML=[...heard].map((h,i)=>lbuf[i]===h?esc(h):`<span class="miss">${esc(h)}</span>`).join('');
+  $('smsg').innerHTML=ok?'Correct.':`It was <b>${esc(heard)}</b>. You typed <b>${esc(lbuf)}</b>.`;
+  const moved=levelCheck();
+  save();renderChart();
+  setTimeout(()=>{if(st.view==='listen')nextListen()},moved?2600:ok?1100:2600);
+}
+function listenAction(){if(!heard||answered)nextListen();else playHeard()}
 
 /* ---------- free key ---------- */
 function renderFree(){$('out').innerHTML=esc(freeText)+'<span class="cur"></span>';$('out').scrollTop=1e6}
@@ -203,7 +312,7 @@ function renderChart(){
   const s=new Set(lessonSet());
   $('chart').innerHTML=ORDER.map(c=>{
     const a=acc(c),n=st.stats[c]?.n||0;
-    return `<button class="cell${s.has(c)?'':' lock'}${st.view==='send'&&c===target?' cur':''}" data-c="${esc(c)}" aria-label="${esc(c)}: ${n?Math.round(a*100)+'% right over '+n+' tries':'no tries yet'}. Play."><span class="ch">${esc(c)}</span><span class="mk">${pat(M[c])}</span><span class="acc"><span style="width:${a==null?0:Math.round(a*100)}%"></span></span></button>`;
+    return `<button class="cell${s.has(c)?'':' lock'}${st.view==='send'&&c===curChar()?' cur':''}" data-c="${esc(c)}" aria-label="${esc(c)}: ${n?Math.round(a*100)+'% right over '+n+' tries':'no tries yet'}. Play."><span class="ch">${esc(c)}</span><span class="mk">${pat(M[c])}</span><span class="acc"><span style="width:${a==null?0:Math.round(a*100)}%"></span></span></button>`;
   }).join('');
 }
 
@@ -213,18 +322,26 @@ function renderSet(){
   $('o-wpm').textContent=st.wpm+' wpm';$('dit').textContent='One dit lasts '+Math.round(unit())+' ms.';
   $('o-gap').textContent=st.gap+'×';$('o-freq').textContent=st.freq+' Hz';$('o-vol').textContent=Math.round(st.vol*100)+'%';
   $('auto').checked=st.auto;
+  $('lvup').textContent=st.level<KOCH.length?'More letters':'Go to words';$('lvup').disabled=words();
+  $('lvdown').textContent=words()?'Back to letters':'Fewer letters';
   $('pwpm').textContent=st.wpm+' wpm';$('pshow').checked=st.pshow!==false;
 }
 for(const k of['wpm','gap','freq','vol'])$(k).addEventListener('input',e=>{st[k]=+e.target.value;if(k==='freq'&&osc)osc.frequency.value=st.freq;renderSet();save()});
 $('freq').addEventListener('change',()=>play('E'));
 $('auto').addEventListener('change',e=>{st.auto=e.target.checked;save();renderLesson()});
-function levelChanged(){st.recent=[];if(!lessonSet().includes(target))target=pick();renderListenGrid();if(st.view==='send')renderSend();else renderChart();save()}
-$('lvup').addEventListener('click',()=>{if(st.level<KOCH.length){st.level++;target=KOCH[st.level-1];levelChanged()}});
-$('lvdown').addEventListener('click',()=>{if(st.level>2){st.level--;levelChanged()}});
+function levelChanged(){
+  st.recent=[];wi=0;wmiss=false;
+  if(words()||!lessonSet().includes(target))nextTarget();
+  if(st.view==='listen')resetListen();
+  if(st.view==='send')renderSend();else renderChart();
+  renderSet();save();
+}
+$('lvup').addEventListener('click',()=>{if(words())return;if(st.level<KOCH.length){st.level++;target=KOCH[st.level-1];levelChanged()}else{startWords(false);levelChanged()}});
+$('lvdown').addEventListener('click',()=>{if(words()){st.stage='letters';levelChanged()}else if(st.level>2){st.level--;levelChanged()}});
 $('reset').addEventListener('click',()=>{
   const q=$('resetq');
   if(q.hidden){q.hidden=false;clearTimeout(q.t);q.t=setTimeout(()=>q.hidden=true,4000);return}
-  q.hidden=true;st.stats={};st.recent=[];st.level=2;target='K';levelChanged();toast('Progress cleared');
+  q.hidden=true;st.stats={};st.recent=[];st.level=2;st.stage='letters';st.round=1;target='K';levelChanged();toast('Progress cleared');
 });
 
 /* ---------- practice with Dottie ---------- */
@@ -495,7 +612,7 @@ function show(v){
   $('spacebar').setAttribute('aria-label',v==='telegram'?'Spacebar: play the telegram again':v==='listen'?'Spacebar: play the character again':'Spacebar: tap for a dit, hold for a dah');
   for(const m of['send','listen','free'])$('v-'+m).hidden=m!==v;
   if(v==='send')renderSend();
-  else if(v==='listen'){heard=null;answered=false;$('ltarget').textContent='?';$('smsg').textContent='Press Play to hear the first character.';$('replay').firstChild.textContent='Play';renderListenGrid();renderChart()}
+  else if(v==='listen')resetListen();
   else if(v==='free'){renderFree();renderChart()}
   else if(v==='practice'){$('pslot').appendChild($('scene'));P.enter()}
   else if(v==='telegram')T.enter();
@@ -503,8 +620,8 @@ function show(v){
 }
 window.addEventListener('hashchange',()=>{show(location.hash.slice(1));window.scrollTo(0,0)});
 
-$('hear').addEventListener('click',()=>play(target));
-$('skip').addEventListener('click',()=>{target=pick(target);$('lmsg').textContent='Tap the spacebar for a dit, hold it for a dah.';renderSend()});
+$('hear').addEventListener('click',hearTarget);
+$('skip').addEventListener('click',()=>{nextTarget();$('lmsg').textContent='Tap the spacebar for a dit, hold it for a dah.';renderSend()});
 $('hintb').addEventListener('click',()=>{st.hint=!st.hint;renderSend();save()});
 $('replay').addEventListener('click',listenAction);
 $('lnext').addEventListener('click',nextListen);
@@ -532,7 +649,8 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Backspace'){e.preventDefault();P.del();return}
     return;
   }
-  if(e.key==='Enter'&&!onControl(e)){e.preventDefault();if(st.view==='send')play(target);else if(st.view==='listen')listenAction();return}
+  if(e.key==='Enter'&&!onControl(e)){e.preventDefault();if(st.view==='send')hearTarget();else if(st.view==='listen')listenAction();return}
+  if(st.view==='listen'&&e.key==='Backspace'&&words()){e.preventDefault();answer('del');return}
   if(st.view==='listen'&&e.key.length===1){const c=e.key.toUpperCase();if(M[c]){e.preventDefault();answer(c)}}
 });
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&st.view!=='intro'&&!typing(e)){e.preventDefault();release()}});
@@ -560,7 +678,7 @@ window.addEventListener('appinstalled',()=>{$('install').hidden=true;toast('Inst
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------- boot ---------- */
-target=lessonSet()[lessonSet().length-1];
+if(words())nextTarget();else target=lessonSet()[lessonSet().length-1];
 renderSet();
 const h=location.hash.slice(1);
 show(VIEWS.includes(h)?h:(firstVisit?'intro':st.view));

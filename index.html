@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -114,7 +114,7 @@
     <div>
       <h2>Tips that make it stick</h2>
       <ul class="tips">
-        <li><b>Start with two letters.</b> Lessons begin with K and M and add a new character once you get 90% right. This is the Koch method many radio operators learn with.</li>
+        <li><b>Start with two letters.</b> Lessons begin with K and M and add a new character once you get 90% right. This is the Koch method many radio operators learn with. After all 41 you move on to whole words, a little faster each round.</li>
         <li><b>Listen, don’t count.</b> Try not to count dots in your head. Let each letter become a sound you know.</li>
         <li><b>Keep the letters fast, add space between them.</b> Keep the speed around 15 to 20 words per minute and lengthen the pause between letters while you are new.</li>
         <li><b>Little and often.</b> Ten minutes a day works better than an hour once a week.</li>
@@ -242,7 +242,7 @@
         <div class="set"><label for="gap">Pause before a letter ends <output id="o-gap"></output></label><input type="range" id="gap" min="1" max="4" step=".25"><p>Raise this while you are slow. Standard spacing is 1×.</p></div>
         <div class="set"><label for="freq">Tone pitch <output id="o-freq"></output></label><input type="range" id="freq" min="400" max="900" step="10"></div>
         <div class="set"><label for="vol">Volume <output id="o-vol"></output></label><input type="range" id="vol" min="0" max="1" step=".05"></div>
-        <label class="check"><input type="checkbox" id="auto"> Unlock the next letter at 90% accuracy</label>
+        <label class="check"><input type="checkbox" id="auto"> Move on at 90% accuracy: new letters, then words, then faster rounds</label>
         <div class="row">
           <button class="tbtn" id="lvdown">Fewer letters</button>
           <button class="tbtn" id="lvup">More letters</button>
@@ -463,8 +463,8 @@
 <button class="spacebar" id="spacebar" aria-label="Spacebar: tap for a dit, hold for a dah"><span class="sb-cap">space</span><span class="sb-sub" id="sbsub">tap = dit · hold = dah</span></button>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/dottie.js?v=11"></script>
-<script src="js/telegram.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/dottie.js?v=12"></script>
+<script src="js/telegram.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>
