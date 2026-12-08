@@ -54,7 +54,7 @@ function audio(){
       osc=ac.createOscillator();osc.type='sine';osc.connect(gn);osc.start();
     }
     osc.frequency.value=st.freq;
-    if(ac.state==='suspended')ac.resume();
+    if(ac.state!=='running')ac.resume().catch(()=>{});
     return true;
   }catch(e){return false}
 }
@@ -600,13 +600,18 @@ const T=(()=>{
 /* ---------- Dottie on the introduction ---------- */
 // The same Dottie as Practice and the telegram: she greets you and keys HELLO when you ask to hear it.
 const I=(()=>{
-  const who=document.querySelector('.bwho');
+  const who=document.querySelector('.bwho'),pop=$('ipop');
   let busy=false;
-  const say=(w,t)=>{who.textContent=w;$('btext').textContent=t};
+  const say=(w,t)=>{who.textContent=w;$('btext').textContent=t;pop.classList.remove('quiet')};
   const here=()=>st.view==='intro';
+  // × folds the bubble away and leaves her portrait; she speaks up again when you play HELLO or tap her.
+  $('ipopx').addEventListener('click',()=>pop.classList.add('quiet'));
+  pop.addEventListener('click',e=>{if(e.target.closest('.dottie'))pop.classList.remove('quiet')});
+  // Once you scroll down to read, the bubble folds away so it doesn't cover the page.
+  window.addEventListener('scroll',()=>{if(here()&&!busy&&scrollY>$('page-intro').querySelector('.hero').offsetHeight)pop.classList.add('quiet')},{passive:true});
   function enter(){
     $('islot').appendChild($('scene'));$('pstart').hidden=true;P.face.state('listen');
-    if(!busy)say('Dottie',st.dottie.name?`Welcome back, ${st.dottie.name}! Press Hear “HELLO” and I’ll send it on my key.`:'Hello, hon. I’m Dottie. I sent Morse on the railroad for forty years. Press Hear “HELLO” and I’ll send it on my key.');
+    if(!busy)say('Dottie',st.dottie.name?`Welcome back, ${st.dottie.name}! Press Hear “HELLO” and I’ll send it on my key.`:'Hello, hon. I’m Dottie. Press Hear “HELLO” and I’ll send it on my key.');
   }
   function hello(){
     const root=$('heroTape'),text='HELLO',light=lightMarks(root);
@@ -632,7 +637,8 @@ function show(v){
   stopPlay();clearTimeout(gapT);clearTimeout(wordT);cur='';grp=null;
   st.view=v;save();
   for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  $('page-intro').hidden=v!=='intro';$('page-trainer').hidden=!['send','listen','free'].includes(v);$('page-practice').hidden=v!=='practice';$('page-telegram').hidden=v!=='telegram';
+  const curTab=document.querySelector('.tabs a[aria-current]');if(curTab&&curTab.scrollIntoView)curTab.scrollIntoView({block:'nearest',inline:'nearest'}); // phones scroll the tab row
+  $('page-intro').hidden=v!=='intro';$('ipop').hidden=v!=='intro';$('page-trainer').hidden=!['send','listen','free'].includes(v);$('page-practice').hidden=v!=='practice';$('page-telegram').hidden=v!=='telegram';
   tapeEl=v==='practice'?$('pstrip'):strip;
   document.body.classList.toggle('keyable',v!=='intro');
   const replay=v==='listen'||v==='telegram';
@@ -683,19 +689,31 @@ document.addEventListener('keydown',e=>{
   if(st.view==='listen'&&e.key.length===1){const c=e.key.toUpperCase();if(M[c]){e.preventDefault();answer(c)}}
 });
 document.addEventListener('keyup',e=>{if(e.code==='Space'&&st.view!=='intro'&&!typing(e)){e.preventDefault();release()}});
-const key=$('key');
-key.addEventListener('pointerdown',e=>{e.preventDefault();try{key.setPointerCapture(e.pointerId)}catch(x){}press()});
-key.addEventListener('pointerup',release);
-key.addEventListener('pointercancel',release);
-key.addEventListener('click',e=>e.preventDefault());
+// The brass key and the on-screen spacebar. Fingers are read from touch events, which iPhones deliver at once;
+// pointer events there can arrive late or be cancelled (double-tap zoom, long-press), which split letters apart.
+function holdable(el,down,up){
+  let touching=false;
+  el.addEventListener('touchstart',e=>{e.preventDefault();if(touching)return;touching=true;down()},{passive:false});
+  const lift=e=>{if(e.cancelable)e.preventDefault();if(!touching||e.touches.length)return;touching=false;up()};
+  el.addEventListener('touchend',lift,{passive:false});
+  el.addEventListener('touchcancel',lift,{passive:false});
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}down()});
+  el.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')up()});
+  el.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')up()});
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('click',e=>e.preventDefault());
+}
+holdable($('key'),press,release);
 // On-screen spacebar (shown on touch screens): same as the real spacebar in every mode.
 const sb=$('spacebar');
-sb.addEventListener('pointerdown',e=>{e.preventDefault();try{sb.setPointerCapture(e.pointerId)}catch(x){}if(st.view==='listen'){sb.classList.add('on');listenAction()}else if(st.view==='telegram'){sb.classList.add('on');T.listen()}else press()});
-const sbUp=()=>{if(st.view==='listen'||st.view==='telegram')sb.classList.remove('on');else release()};
-sb.addEventListener('pointerup',sbUp);
-sb.addEventListener('pointercancel',sbUp);
-sb.addEventListener('contextmenu',e=>e.preventDefault());
-sb.addEventListener('click',e=>e.preventDefault());
+holdable(sb,
+  ()=>{if(st.view==='listen'){sb.classList.add('on');listenAction()}else if(st.view==='telegram'){sb.classList.add('on');T.listen()}else press()},
+  ()=>{if(st.view==='listen'||st.view==='telegram')sb.classList.remove('on');else release()});
+// iPhones start sound only from a finished tap, and mute web audio with the silent switch unless asked to play anyway.
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlockAudio(){if(audio()&&ac.state==='running'){document.removeEventListener('touchend',unlockAudio,true);document.removeEventListener('click',unlockAudio,true)}}
+document.addEventListener('touchend',unlockAudio,true);
+document.addEventListener('click',unlockAudio,true);
 window.addEventListener('blur',release);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
 
