@@ -468,7 +468,8 @@ const P=(()=>{
 /* ---------- today's telegram ---------- */
 // One short message a day from Dottie, the same for everyone (js/telegram.js picks it and scores it).
 const T=(()=>{
-  const TG=window.Telegram,SHARE_URL='https://abhinayv10.github.io/tapdah/#telegram';
+  // Share the address this copy is served from, so it follows the site to a new domain; a file copy shares the online app.
+  const TG=window.Telegram,SHARE_URL=(/^https?:$/.test(location.protocol)?new URL('./',location.href).href:'https://abhinayv10.github.io/tapdah/')+'#telegram';
   const who=document.querySelector('.bwho');
   if(!st.tg||typeof st.tg!=='object')st.tg={};
   if(!st.tg.hist)st.tg.hist={};

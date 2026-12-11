@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Arriving from the street page on the same site: the shop's light fades away to show the app. Opened directly, nothing changes. */
+(function(){try{var a=JSON.parse(sessionStorage.getItem("street.arrive")||"null");sessionStorage.removeItem("street.arrive");if(a&&a.shop==="tapdah"&&Date.now()-a.at<15000)document.documentElement.className+=" from-street"}catch(e){}})();
+</script>
+<style>
+html.from-street::after{content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fff6df,#f6dfaa 45%,#e7c283);animation:from-street .9s .15s cubic-bezier(.3,0,.2,1) forwards}
+@keyframes from-street{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){html.from-street::after{animation-duration:.25s;animation-delay:0s}}
+</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tapdah · Learn Morse code with a telegraph key</title>
 <meta name="description" content="Tapdah teaches Morse code by ear. Hold the spacebar like a telegraph key to send dits and dahs, learn letters one at a time, practise listening, chat in Morse with Dottie, an old telegraph operator, and decode her daily telegram. Free, and works offline.">
@@ -137,7 +146,7 @@
     <div>
       <h2>Next door</h2>
       <p class="sub small">Dottie’s old friend Professor Barnaby keeps a map room down the street. Learn every country in the world on his antique map, a few at a time.</p>
-      <a class="neighbour" href="https://abhinayv10.github.io/mapdah/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2b1d15"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#d4a537" stroke-width="2"/><ellipse cx="16" cy="16" rx="4" ry="9.5" fill="none" stroke="#f7e9a6" stroke-width="1.6"/><path d="M6.5 16h19" stroke="#f7e9a6" stroke-width="1.6"/></svg><span><b>Mapdah</b>The map room, with Professor Barnaby</span></a>
+      <a class="neighbour" href="../knowhere/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2b1d15"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#d4a537" stroke-width="2"/><ellipse cx="16" cy="16" rx="4" ry="9.5" fill="none" stroke="#f7e9a6" stroke-width="1.6"/><path d="M6.5 16h19" stroke="#f7e9a6" stroke-width="1.6"/></svg><span><b>Knowhere</b>The map room, with Professor Barnaby</span></a>
     </div>
   </div></section>
 
@@ -160,7 +169,7 @@
   </div></section>
 </div>
 
-<!-- Dottie pops up in the corner of the introduction, like Barnaby on Mapdah's map -->
+<!-- Dottie pops up in the corner of the introduction, like Barnaby on Knowhere's map -->
 <div class="ipop" id="ipop" hidden><button class="ipop-x" id="ipopx" aria-label="Hide Dottie's message">×</button><div class="slot" id="islot"></div></div>
 
 <!-- ============ TRAINER ============ -->
@@ -460,14 +469,14 @@
 
 <footer class="foot"><div class="wrap">
   <span>Tapdah: learn Morse code by ear. Works offline once loaded, and your progress is saved in this browser.</span>
-  <a class="next-door" href="https://abhinayv10.github.io/mapdah/" target="_blank" rel="noopener">Next door: Mapdah, the map room →</a>
+  <a class="next-door" href="../knowhere/" target="_blank" rel="noopener">Next door: Knowhere, the map room →</a>
   <button class="tbtn" id="install" hidden>Install app</button>
 </div></footer>
 <button class="spacebar" id="spacebar" aria-label="Spacebar: tap for a dit, hold for a dah"><span class="sb-cap">space</span><span class="sb-sub" id="sbsub">tap = dit · hold = dah</span></button>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/dottie.js?v=14"></script>
-<script src="js/telegram.js?v=14"></script>
-<script src="js/app.js?v=14"></script>
+<script src="js/dottie.js?v=15"></script>
+<script src="js/telegram.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>
